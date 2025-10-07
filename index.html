@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Noun Knight's Quest</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.7.77/Tone.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'EB Garamond', serif;
+            background-color: #FDF6E3; /* Yellower Parchment */
+            background-image: url('https://www.transparenttextures.com/patterns/old-wall.png');
+            color: #3A2410; /* Darker Brown Text */
+        }
+        #game-container, #boss-battle-container, #review-container, #report-card-container {
+            font-family: 'EB Garamond', serif;
+        }
+        h1, h2, h3 {
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+            font-family: 'Inter', sans-serif; /* Keep buttons sans-serif for readability */
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .feedback, .notification {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        .progress-bar-inner, #player-hp-bar-inner, #boss-hp-bar-inner {
+            transition: width 1s ease-in-out;
+        }
+        #grimoire-modal {
+            transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
+        }
+        .item-btn:disabled {
+            filter: grayscale(1);
+            cursor: not-allowed;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes battle-start-fade {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        #boss-battle-container {
+            animation: battle-start-fade 0.7s ease-out;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        .shake-animation {
+            animation: shake 0.5s;
+        }
+    </style>
+</head>
+<body class="bg-[#FDF6E3] text-[#3A2410] min-h-screen flex items-center justify-center p-4">
+
+    <div id="game-container" class="w-full max-w-2xl bg-[#FFFBF2] p-6 sm:p-8 rounded-2xl shadow-2xl border-4 border-[#C1A279] text-center relative">
+
+        <!-- Header -->
+        <div id="game-header" class="hidden flex justify-between items-center w-full mb-4">
+            <div class="w-1/4 text-left">
+                 <button id="home-btn" class="bg-[#7A5533] text-white p-2 rounded-full shadow-md hover:bg-[#6D4C3D] transition-colors" title="Back to Start">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24"><path fill="currentColor" d="M10 20v-6h4v6h5v-8h3L12 3L2 12h3v8h5z"/></svg>
+                </button>
+            </div>
+            <div class="w-1/2">
+                <!-- Title is here dynamically -->
+            </div>
+            <div class="w-1/4 flex justify-end">
+                <div class="flex items-center gap-2">
+                    <!-- Inventory -->
+                    <div id="inventory-display" class="flex items-center gap-2 bg-stone-200/50 p-1 rounded-full">
+                        <button id="use-apple-btn" class="item-btn p-1 relative" data-item="apple" title="Apple of Wisdom: Removes two wrong answers.">
+                            <span class="absolute -top-2 -right-2 bg-red-600 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center" id="apple-count">0</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24"><path fill="#C53030" d="M17.5 1C15 1 13 2.5 13 5s2 4 4.5 4c2.17 0 3.93-1.4 4.4-3.23c-1.87.4-3.9.17-5.4-1.27c1.1-1.87 2.4-3.5 4.5-3.5Z"/><path fill="#8B5A2B" d="M12 20.84c-2.2-2.1-3.53-4.62-4.13-7.23h8.27c-.6 2.61-1.93 5.13-4.14 7.23"/><path fill="#48BB78" d="M19.1 12.01c-.2.5-.4.99-.6 1.48c-.9 2.2-2.3 4-4.5 4s-3.6-1.8-4.5-4c-.2-.49-.4-1-.6-1.48c-1.3-.12-2.6-1-2.9-2c-.3-1 .5-2 1.3-2s1.4.6 2.1 1.7c1.3 2 4.1 2.3 5.9 0c.7-1.1 1.3-1.7 2.1-1.7s1.6 1 1.3 2c-.3 1-1.6 1.88-2.9 2"/></svg>
+                        </button>
+                        <button id="use-shield-btn" class="item-btn p-1 relative" data-item="shield" title="Shield of Resilience: Absorbs one wrong answer in the final battle.">
+                             <span class="absolute -top-2 -right-2 bg-blue-600 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center" id="shield-count">0</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24"><path fill="#2C5282" d="M12 2L3 5v6c0 5.55 3.84 10.74 9 12c5.16-1.26 9-6.45 9-12V5l-9-3z"/></svg>
+                        </button>
+                    </div>
+                     <!-- Grimoire -->
+                    <button id="grimoire-btn" class="bg-[#7A5533] text-white p-2 rounded-full shadow-md hover:bg-[#6D4C3D] transition-colors" title="Open Grimoire">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24"><path fill="currentColor" d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg>
+                    </button>
+                    <!-- Score -->
+                    <div id="score-display" class="bg-[#7A5533] text-white py-2 px-4 rounded-lg shadow-md text-lg font-bold">
+                        Score: 0
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="start-emoji" class="text-8xl mb-4">🏰</div>
+        
+        <div id="title-container">
+             <h1 class="text-3xl sm:text-4xl font-bold mb-2 text-[#6D4C3D]">👑 The Noun Knight's Quest 👑</h1>
+        </div>
+        <hr class="border-t-2 border-[#C1A279] w-1/3 mx-auto mb-4">
+
+        <div id="meters-container" class="hidden grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2 mb-6 text-left"></div>
+
+        <div id="story-area" class="min-h-[150px] mb-6">
+            <p id="story-text" class="text-lg leading-relaxed"></p>
+        </div>
+
+        <div id="options-area" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+
+        <div id="feedback-area" class="mt-6 min-h-[50px]"></div>
+
+        <div id="control-area" class="mt-6">
+            <button id="start-btn" class="bg-[#7A5533] text-white font-bold py-3 px-8 rounded-lg shadow-lg hover:bg-[#6D4C3D] transition-colors duration-200 text-xl">
+                Begin Thy Quest!
+            </button>
+        </div>
+    </div>
+
+    <!-- Other containers (Boss Battle, Grimoire, Review) -->
+    <div id="boss-battle-container" class="w-full max-w-3xl bg-[#FFFBF2] p-6 sm:p-8 rounded-2xl shadow-2xl border-4 border-[#C1A279] text-center relative hidden">
+        <h1 class="text-3xl sm:text-4xl font-bold mb-4 text-[#6D4C3D]">The Final Confrontation!</h1>
+        <div class="flex justify-around items-center mb-4">
+            <div id="player-battle-area" class="w-2/5 text-center">
+                 <svg xmlns="http://www.w3.org/2000/svg" class="mx-auto" width="80" height="80" viewBox="0 0 256 256"><path fill="#2C5282" d="M222 40a6 6 0 0 0-6 6v22.3a53.8 53.8 0 0 0-41.5-20.2c-23.7 0-46.3 11.2-60.5 31.8c-14.2-20.6-36.8-31.8-60.5-31.8A53.8 53.8 0 0 0 6 68.1V46a6 6 0 0 0-12 0v58a6 6 0 0 0 6 6h58a6 6 0 0 0 0-12H20.2c1.2-24.5 20.3-44.1 45.3-44.1c18.5 0 35.8 9.4 46.5 25.5a6 6 0 0 0 10.1 0c10.7-16.1 28-25.5 46.5-25.5c25 0 44.1 19.6 45.3 44.1H192a6 6 0 0 0 0 12h58a6 6 0 0 0 6-6V46a6 6 0 0 0-6-6M48 208a6 6 0 0 1 6-6h26v-66a6 6 0 0 1 12 0v66h26a6 6 0 0 1 0 12H48a6 6 0 0 1-6-6m160 0a6 6 0 0 1-6 6h-52a6 6 0 0 1 0-12h26v-66a6 6 0 0 1 12 0v66h26a6 6 0 0 1 6 6"/></svg>
+                <h2 class="text-2xl font-bold text-green-800">The Noun Knight</h2>
+                <div id="player-hp-bar" class="w-full bg-gray-300 rounded-full h-6 border-2 border-gray-400 mt-2">
+                    <div id="player-hp-bar-inner" class="bg-gradient-to-r from-green-500 to-green-700 h-full rounded-full flex items-center justify-center text-white font-bold"></div>
+                </div>
+                <p id="player-hp-text" class="text-lg font-semibold mt-1">HP: 300 / 300</p>
+            </div>
+            <p class="text-5xl font-bold font-cinzel text-red-800">VS</p>
+            <div id="boss-battle-area" class="w-2/5 text-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="mx-auto" width="80" height="80" viewBox="0 0 24 24"><path fill="#C53030" d="M12 2.5c-5.25 0-9.5 4.25-9.5 9.5c0 2.01.63 3.89 1.7 5.47L2.5 19.22V21.5h2.28l1.75-1.75c1.58 1.07 3.46 1.7 5.47 1.7c5.25 0 9.5-4.25 9.5-9.5S17.25 2.5 12 2.5m2.71 6.29c.19.19.29.44.29.71s-.1.52-.29.71L13.41 12l1.29 1.29c.19.19.29.44.29.71s-.1.52-.29.71c-.19.19-.44.29-.71.29s-.52-.1-.71-.29L12 13.41l-1.29 1.29c-.19.19-.44.29-.71.29s-.52-.1-.71-.29c-.19-.19-.29-.44-.29-.71s.1-.52.29-.71L10.59 12l-1.3-1.29c-.19-.19-.29-.44-.29-.71s.1-.52.29-.71c.38-.38 1.05-.38 1.42 0L12 10.59l1.29-1.29c.38-.39 1.05-.39 1.42.01"/></svg>
+                <h2 class="text-2xl font-bold text-red-800">Lord Vague</h2>
+                <div id="boss-hp-bar" class="w-full bg-gray-300 rounded-full h-6 border-2 border-gray-400 mt-2">
+                    <div id="boss-hp-bar-inner" class="bg-gradient-to-r from-red-600 to-red-800 h-full rounded-full flex items-center justify-center text-white font-bold"></div>
+                </div>
+                <p id="boss-hp-text" class="text-lg font-semibold mt-1">HP: 299 / 299</p>
+            </div>
+        </div>
+        <hr class="border-t-2 border-[#C1A279] w-2/3 mx-auto my-6">
+        <div id="boss-question-area"></div>
+        <div id="battle-result-area" class="mt-6 min-h-[50px]"></div>
+    </div>
+
+    <div id="grimoire-modal" class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 opacity-0 pointer-events-none -translate-y-10">
+        <div class="bg-[#FFFBF2] w-full max-w-3xl h-[80vh] rounded-2xl shadow-2xl border-4 border-[#C1A279] p-6 relative overflow-y-auto">
+            <button id="grimoire-close-btn" class="absolute top-4 right-4 text-3xl text-[#8B5A2B] hover:text-[#6D4C3D]">&times;</button>
+            <h2 class="text-3xl text-center mb-6">The Grammar Grimoire</h2>
+            <div id="grimoire-content" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+        </div>
+    </div>
+
+    <div id="review-container" class="w-full max-w-3xl bg-[#FFFBF2] p-6 sm:p-8 rounded-2xl shadow-2xl border-4 border-[#C1A279] text-left relative hidden overflow-y-auto max-h-[90vh]">
+        <h1 class="text-3xl sm:text-4xl font-bold mb-6 text-[#6D4C3D] text-center">Review Thy Missteps</h1>
+        <div id="review-content" class="space-y-6"></div>
+        <div class="text-center mt-8">
+            <button id="review-done-btn" class="bg-[#7A5533] text-white font-bold py-3 px-8 rounded-lg shadow-lg hover:bg-[#6D4C3D] transition-colors duration-200 text-xl">
+                Attempt Anew
+            </button>
+        </div>
+    </div>
+
+    <!-- Report Card Container -->
+    <div id="report-card-container" class="w-full max-w-2xl bg-[#FFFBF2] p-6 sm:p-8 rounded-2xl shadow-2xl border-4 border-[#C1A279] text-center relative hidden">
+        <!-- Content will be generated by JS -->
+    </div>
+
+
+    <script>
+        // --- DOM Element References ---
+        const gameContainer = document.getElementById('game-container');
+        const storyText = document.getElementById('story-text');
+        const optionsArea = document.getElementById('options-area');
+        const feedbackArea = document.getElementById('feedback-area');
+        const startBtn = document.getElementById('start-btn');
+        const startEmoji = document.getElementById('start-emoji');
+        const controlArea = document.getElementById('control-area');
+        const scoreDisplay = document.getElementById('score-display');
+        const metersContainer = document.getElementById('meters-container');
+        const bossBattleContainer = document.getElementById('boss-battle-container');
+        const playerBattleArea = document.getElementById('player-battle-area');
+        const playerHpText = document.getElementById('player-hp-text');
+        const playerHpBarInner = document.getElementById('player-hp-bar-inner');
+        const bossBattleArea = document.getElementById('boss-battle-area');
+        const bossHpText = document.getElementById('boss-hp-text');
+        const bossHpBarInner = document.getElementById('boss-hp-bar-inner');
+        const battleResultArea = document.getElementById('battle-result-area');
+        const bossQuestionArea = document.getElementById('boss-question-area');
+        const grimoireBtn = document.getElementById('grimoire-btn');
+        const grimoireModal = document.getElementById('grimoire-modal');
+        const grimoireContent = document.getElementById('grimoire-content');
+        const grimoireCloseBtn = document.getElementById('grimoire-close-btn');
+        const inventoryDisplay = document.getElementById('inventory-display');
+        const useAppleBtn = document.getElementById('use-apple-btn');
+        const useShieldBtn = document.getElementById('use-shield-btn');
+        const appleCount = document.getElementById('apple-count');
+        const shieldCount = document.getElementById('shield-count');
+        const reviewContainer = document.getElementById('review-container');
+        const reviewContent = document.getElementById('review-content');
+        const reviewDoneBtn = document.getElementById('review-done-btn');
+        const reportCardContainer = document.getElementById('report-card-container');
+        const homeBtn = document.getElementById('home-btn');
+        const gameHeader = document.getElementById('game-header');
+        const titleContainer = document.getElementById('title-container');
+
+
+        // --- Sound Effects ---
+        let soundsReady = false;
+        const synth = new Tone.Synth().toDestination();
+        const metalSynth = new Tone.MetalSynth({ frequency: 150, envelope: { attack: 0.001, decay: 0.1, release: 0.01 }, harmonicity: 3.1, modulationIndex: 16, resonance: 4000, octaves: 1.5 }).toDestination();
+
+        function playSound(type) {
+            if (!soundsReady) return;
+            try {
+                const now = Tone.now();
+                if (type === 'click') synth.triggerAttackRelease("C4", "8n", now);
+                if (type === 'correct') synth.triggerAttackRelease("C5", "8n", now);
+                if (type === 'incorrect') synth.triggerAttackRelease("C3", "8n", now);
+                if (type === 'battle') metalSynth.triggerAttackRelease("C2", "16n", now);
+                if (type === 'win') {
+                    synth.triggerAttackRelease("C5", "8n", now);
+                    synth.triggerAttackRelease("E5", "8n", now + 0.2);
+                    synth.triggerAttackRelease("G5", "8n", now + 0.4);
+                }
+                if (type === 'item') synth.triggerAttackRelease("A4", "8n", now);
+            } catch (error) { console.error("Audio playback error:", error); }
+        }
+        
+        // --- Game State ---
+        let playerScore = 0;
+        const BOSS_HP = 299;
+        const POINTS_PER_QUESTION = 20;
+        let nounProgress = {};
+        let isProcessing = false; // Flag to prevent double-clicks/taps
+        let inventory = { apple: 0, shield: 0 };
+        let mistakes = [];
+        let currentNodeKey = '';
+        let chosenPath = '';
+        const nounTypes = {
+            common: { label: 'Common', color: 'bg-blue-500', def: 'A general name for a person, place, thing, or idea.', ex: 'e.g., city, knight, happiness' },
+            proper: { label: 'Proper', color: 'bg-purple-500', def: 'A specific name for a person, place, or thing. Always capitalized.', ex: 'e.g., Grammaria, Gareth' },
+            collective: { label: 'Collective', color: 'bg-yellow-500', def: 'A word that refers to a group of people or things.', ex: 'e.g., team, flock, family' },
+            possessive: { label: 'Possessive', color: 'bg-red-500', def: 'A noun that shows ownership, usually with an apostrophe (\'s).', ex: 'e.g., king\'s, knights\'' },
+            type: { label: 'Type', color: 'bg-green-500', def: 'The category of a noun: Person, Place, Thing, or Idea.', ex: 'e.g., woman (person), hope (idea)' },
+            plurality: { label: 'Plurality', color: 'bg-indigo-500', def: 'Whether a noun is singular (one) or plural (more than one).', ex: 'e.g., apple (singular), apples (plural)' }
+        };
+        let grimoireState = {};
+
+        // --- Game Data (with Treasure Chests and new dialogue) ---
+        const gameData = {
+            'start': { story: "Hark, adventurer! The Kingdom of Grammar is in disarray. Thy quest is to reclaim the Noun Jewel from the vile Lord Vague. Before thee lie two paths.", options: [ { text: "The Bustling Market.", next: 'q1' }, { text: "The Silent Library.", next: 'q16' } ] },
+             'q1': { type: 'plurality', story: "A merchant cries, \"Behold! The finest <strong>apples</strong> in the land!\"<br><br>The noun <strong>apples</strong> is...", options: [ { text: 'Singular', correct: false, feedback: "\"Merely one? Thou art no connoisseur!\" he jests.", next: 'q2' }, { text: 'Possessive', correct: false, feedback: "Nay, that would be 'apple's', to show ownership.", next: 'q2' }, { text: 'Plural', correct: true, feedback: "\"Thou hast a keen eye!\" he says, tossing you one.", next: 'q2' }, { text: 'Collective', correct: false, feedback: "That names a group, like a 'bunch'.", next: 'q2' } ] },
+            'q2': { type: 'type', story: "The blacksmith, a strong <strong>woman</strong>, hammers a glowing sword.<br><br>The noun <strong>woman</strong> is classified as a...", options: [ { text: 'Person', correct: true, feedback: "\"Verily,\" she nods. \"Take the castle shortcut, brave knight.\"", next: 'q3' }, { text: 'Place', correct: false, feedback: "She gestures to her forge... that is the place.", next: 'q3' }, { text: 'Thing', correct: false, feedback: "\"A 'thing'? Address a master smith with respect!\"", next: 'q3' }, { text: 'Idea', correct: false, feedback: "She flexes a bicep. 'This is quite real.'", next: 'q3' } ] },
+            'q3': { type: 'collective', story: "The sound of lutes and flutes draws you to a <strong>band</strong> of musicians.<br><br>The word <strong>band</strong> is what manner of noun?", options: [ { text: 'A proper noun', correct: false, feedback: "Alas, the music distracts thee, and you wander off-path.", next: 'q4' }, { text: 'A plural noun', correct: false, feedback: "Nay, 'tis a singular word that signifies a group.", next: 'q4' }, { text: 'An idea noun', correct: false, feedback: "You can both see and hear them; they are tangible.", next: 'q4' }, { text: 'A collective noun', correct: true, feedback: "The inspiring tune lifts thy spirits and guides thy feet!", next: 'q4' } ] },
+            'q4': { type: 'proper', story: "At the inner gates, a captain greets you. \"I am <strong>Gareth</strong>...\"<br><br>The noun <strong>Gareth</strong> is...", options: [ { text: 'Common and a person', correct: false, feedback: "He scoffs. \"A common name for so famed a captain?\"", next: 'q5' }, { text: 'Proper and a person', correct: true, feedback: "\"Well met, knight! A hero who knows their names may use this secret entrance.\"", next: 'q5' }, { text: 'Collective', correct: false, feedback: "Gareth is but one man, not a company.", next: 'q5' }, { text: 'An idea', correct: false, feedback: "He seems most solid and real.", next: 'q5' } ] },
+            'q5': { type: 'common', reward: 'apple', story: "Near the castle walls, a small <strong>child</strong> weeps.<br><br>The noun <strong>child</strong> is a...", options: [ { text: 'Proper noun', correct: false, feedback: "As you ponder, a guard eyes you with suspicion.", next: 'q6' }, { text: 'Collective noun', correct: false, feedback: "A child is one, not a gathering.", next: 'q6' }, { text: 'Common noun', correct: true, feedback: "You guide the child to their parents, who reward thy kindness with a map and an <strong>Apple of Wisdom!</strong>", next: 'q6' }, { text: 'Abstract noun', correct: false, feedback: "Nay, a child is a person, not a concept.", next: 'q6' } ] },
+            'q6': { type: 'type', story: "At a public fountain, a citizen whispers a wish for <strong>hope</strong>.<br><br>The noun <strong>hope</strong> is an...", options: [ { text: 'Thing', correct: false, feedback: "Thy own hope falters for a moment.", next: 'q7' }, { text: 'Person', correct: false, feedback: "Hope is a feeling within a person.", next: 'q7' }, { text: 'Idea', correct: true, feedback: "Thou art filled with determination and sprint forth!", next: 'q7' }, { text: 'Place', correct: false, feedback: "One cannot journey to the land of 'hope' on a map!", next: 'q7' } ] },
+            'q7': { type: 'possessive', story: "A stern guard blocks your path. \"The <strong>king's</strong> decree is law.\"<br><br>The noun <strong>king's</strong> is...", options: [ { text: 'Plural', correct: false, feedback: "He shakes his head in disappointment.", next: 'treasure_chest_prompt_market' }, { text: 'Possessive', correct: true, feedback: "\"Indeed! The decree belongs to the king,\" he says, stepping aside.", next: 'treasure_chest_prompt_market' }, { text: 'Collective', correct: false, feedback: "A king is one man, though he leads a kingdom.", next: 'treasure_chest_prompt_market' }, { text: 'Proper', correct: false, feedback: "'King' is a title, a common noun.", next: 'treasure_chest_prompt_market' } ] },
+            'treasure_chest_prompt_market': { story: "<span class='text-5xl'>💎</span><br>Thou findest a mysterious Treasure Chest! 'Tis locked with a powerful noun riddle. To attempt it is a risk...<br><br><strong>Wilt thou open the chest?</strong>", options: [ { text: "Aye! Fortune favors the bold!", next: 'treasure_question_market' }, { text: "Nay, I shall play it safe.", next: 'q8', feedback: "Thou cautiously steppest around the chest and continue on thy way." } ] },
+            'treasure_question_market': { type: 'possessive', story: "The chest's lock glows... 'Which of these sentences uses the possessive noun with true correctness?'", options: [ { text: "The dog wagged it's tail.", correct: false, feedback: "Alas! 'It's' is a dire contraction for 'it is'. Thou forfeitest 10 points!", points: -10, next: 'q8' }, { text: "All of the students's books were new.", correct: false, feedback: "Alas! For a plural ending in 's', one adds only an apostrophe. Thou forfeitest 10 points!", points: -10, next: 'q8' }, { text: "The women's meeting is at noon.", correct: true, feedback: "Verily! A brilliant deduction! Thou art rewarded with 40 points!", points: 40, next: 'q8' }, { text: "We went to the Smith's house.", correct: false, feedback: "Alas! For the home of the Smith family, one would write 'Smiths''. Thou forfeitest 10 points!", points: -10, next: 'q8' } ] },
+            'q8': { type: 'plurality', story: "Thou dost sneak past guards by hiding amongst great wooden <strong>barrels</strong>.<br><br>The noun <strong>barrels</strong> is...", options: [ { text: 'Singular', correct: false, feedback: "Thou tripst over a single barrel, making a clatter!", next: 'q9' }, { text: 'Plural', correct: true, feedback: "Thou movest through the many barrels with silence and grace.", next: 'q9' }, { text: 'Possessive', correct: false, feedback: "Naught belongs to these barrels.", next: 'q9' }, { text: 'Collective', correct: false, feedback: "This is a simple plural, not a council of barrels.", next: 'q9' } ] },
+            'q9': { type: 'possessive', reward: 'apple', story: "A note upon the ground reads: 'The <strong>knights'</strong> armor is polished.'<br><br>The noun <strong>knights'</strong> is...", options: [ { text: 'Singular Possessive', correct: false, feedback: "That would be 'knight's', for a single warrior.", next: 'q10' }, { text: 'Plural', correct: false, feedback: "That would simply be 'knights'.", next: 'q10' }, { text: 'Contraction', correct: false, feedback: "That wouldst mean 'knight is'.", next: 'q10' }, { text: 'Plural Possessive', correct: true, feedback: "Correct! The armor belongs to many knights. An <strong>Apple of Wisdom</strong> is tucked in the note's fold!", next: 'q10' } ] },
+            'q10': { type: 'common', story: "The throne room door is guarded by two imposing <strong>statues</strong>.<br><br>The noun <strong>statues</strong> is...", options: [ { text: 'A Proper Noun', correct: false, feedback: "They bear no specific names.", next: 'q11' }, { text: 'A Common Noun', correct: true, feedback: "Indeed. Thou recognizest them as simple objects.", next: 'q11' }, { text: 'A Collective Noun', correct: false, feedback: "This is a plural, not a 'group' like a 'gallery'.", next: 'q11' }, { text: 'An Abstract Noun', correct: false, feedback: "These statues are most solid!", next: 'q11' } ] },
+            'q11': { type: 'type', story: "Thou pass a grand cathedral. Its sheer <strong>beauty</strong> is breathtaking.<br><br>The noun <strong>beauty</strong> is an...", options: [ { text: 'Idea', correct: true, feedback: "Verily! Thou appreciatest the abstract concept.", next: 'q12' }, { text: 'Place', correct: false, feedback: "The cathedral is the place; beauty is its quality.", next: 'q12' }, { text: 'Thing', correct: false, feedback: "One cannot hold 'beauty' in one's hand.", next: 'q12' }, { text: 'Person', correct: false, feedback: "Beauty is a quality a person may possess.", next: 'q12' } ] },
+            'q12': { type: 'plurality', story: "Within the castle courtyard, you spy a flock of <strong>geese</strong>.<br><br>What is the singular form of <strong>geese</strong>?", options: [ { text: 'Goose', correct: true, feedback: "Correct! One of the flock honks in scholarly approval.", next: 'q13' }, { text: 'Geese', correct: false, feedback: "That is already the plural form.", next: 'q13' }, { text: 'Gooses', correct: false, feedback: "Alas, a common misstep in the tongue.", next: 'q13' }, { text: 'Geiss', correct: false, feedback: "An interesting, though incorrect, supposition.", next: 'q13' } ] },
+            'q13': { type: 'proper', reward: 'shield', story: "A royal decree catches thine eye, signed by '<strong>Queen Annelise</strong>'.<br><br>The noun <strong>Queen Annelise</strong> is...", options: [ { text: 'A common noun', correct: false, feedback: "Her title 'Queen' is common, but her name is not.", next: 'q14' }, { text: 'A collective noun', correct: false, feedback: "She is but one sovereign.", next: 'q14' }, { text: 'A proper noun', correct: true, feedback: "Excellent! Thou knowest the specific ruler. For thy wisdom, thou art granted a <strong>Shield of Resilience!</strong>", next: 'q14' }, { text: 'A possessive noun', correct: false, feedback: "It shows not what she owns, but who she is.", next: 'q14' } ] },
+            'q14': { type: 'collective', story: "A great <strong>crowd</strong> has gathered to hear the decree.<br><br>The noun <strong>crowd</strong> is a...", options: [ { text: 'Plural noun', correct: false, feedback: "'Tis a singular word for a multitude.", next: 'q15' }, { text: 'Collective noun', correct: true, feedback: "Yes! Thou expertly navigatest the throng.", next: 'q15' }, { text: 'Proper noun', correct: false, feedback: "It is a general term, not a specific name.", next: 'q15' }, { text: 'Possessive noun', correct: false, feedback: "It shows no ownership here.", next: 'q15' } ] },
+            'q15': { type: 'possessive', story: "The decree speaks of the '<strong>children's</strong>' curfew.<br><br>The noun <strong>children's</strong> is...", options: [ { text: 'Plural Possessive', correct: true, feedback: "Perfect! The way to the throne room is clear!", next: 'boss_intro' }, { text: 'Singular Possessive', correct: false, feedback: "That would be 'child's', for a single youth.", next: 'boss_intro' }, { text: 'Plural', correct: false, feedback: "That would simply be 'children'.", next: 'boss_intro' }, { text: 'Contraction', correct: false, feedback: "This clearly shows ownership of the curfew.", next: 'boss_intro' } ] },
+            'q16': { type: 'proper', story: "You enter the Great Library of <strong>Grammaria</strong>.<br><br>The noun <strong>Grammaria</strong> is a...", options: [ { text: 'Common noun', correct: false, feedback: "The librarian delivers a stern 'Hush!' for thy error.", next: 'q17' }, { text: 'Collective noun', correct: false, feedback: "'Tis the name for a single, specific place.", next: 'q17' }, { text: 'Proper noun', correct: true, feedback: "Correct. Thou knowest the name of this hallowed place.", next: 'q17' }, { text: 'Abstract noun', correct: false, feedback: "Grammaria is quite real, as thy feet can attest.", next: 'q17' } ] },
+            'q17': { type: 'type', story: "You pull a heavy <strong>book</strong> from a shelf.<br><br>The noun <strong>book</strong> is a...", options: [ { text: 'Person', correct: false, feedback: "Alas, the book does not speak back.", next: 'q18' }, { text: 'Thing', correct: true, feedback: "Of course. Thou openest its pages and find a clue.", next: 'q18' }, { text: 'Idea', correct: false, feedback: "The book contains ideas, but is itself a thing.", next: 'q18' }, { text: 'Place', correct: false, feedback: "Thou art in a place; the book is in thy hands.", next: 'q18' } ] },
+            'q18': { type: 'collective', story: "Thou seest a <strong>fleet</strong> of magical scrolls sorting themselves.<br><br>The word <strong>fleet</strong> is...", options: [ { text: 'A plural noun', correct: false, feedback: "'Tis a singular word describing a group.", next: 'q19' }, { text: 'A proper noun', correct: false, feedback: "It is a general term, not a specific name.", next: 'q19' }, { text: 'A collective noun', correct: true, feedback: "Thou recognizest the group name and followest their path!", next: 'q19' }, { text: 'An abstract noun', correct: false, feedback: "The fleet is quite visible to the eye.", next: 'q19' } ] },
+            'q19': { type: 'plurality', story: "The scrolls lead thee to a room of dusty <strong>shelves</strong>.<br><br>The noun <strong>shelves</strong> is the plural of...", options: [ { text: 'Shelfs', correct: false, feedback: "A common misstep of the tongue!", next: 'q20' }, { text: 'Shelf', correct: true, feedback: "Correct! Thine eye spots a book out of place.", next: 'q20' }, { text: 'Shelve', correct: false, feedback: "That is the verb form, to place something.", next: 'q20' }, { text: 'Shelfes', correct: false, feedback: "An imaginative, though incorrect, spelling.", next: 'q20' } ] },
+            'q20': { type: 'possessive', reward: 'apple', story: "Thou pullest the book... a plaque reads 'For the <strong>librarian's</strong> eyes only.'<br><br>The noun <strong>librarian's</strong> is...", options: [ { text: 'Plural', correct: false, feedback: "That would be 'librarians'.", next: 'q21' }, { text: 'Plural Possessive', correct: false, feedback: "That would be 'librarians''.", next: 'q21' }, { text: 'Common', correct: false, feedback: "The apostrophe signals ownership.", next: 'q21' }, { text: 'Singular Possessive', correct: true, feedback: "Correct! Behind the bookshelf, thou findest a hidden <strong>Apple of Wisdom!</strong>", next: 'q21' } ] },
+            'q21': { type: 'type', story: "Surrounded by tomes, thou art struck by the immense <strong>knowledge</strong> held within.<br><br>The noun <strong>knowledge</strong> is an...", options: [ { text: 'Thing', correct: false, feedback: "Knowledge is something one possesses, not holds.", next: 'q22' }, { text: 'Idea', correct: true, feedback: "Inspired by this powerful idea, thou solvest the riddle on the next door.", next: 'q22' }, { text: 'Place', correct: false, feedback: "The library is the place of knowledge.", next: 'q22' }, { text: 'Person', correct: false, feedback: "Knowledge is a concept, not a being.", next: 'q22' } ] },
+            'q22': { type: 'plurality', story: "Thou hearest the scratching of <strong>mice</strong> in the walls.<br><br>What is the singular form of <strong>mice</strong>?", options: [ { text: 'Mouses', correct: false, feedback: "A tiny mouse squeaks, as if offended by thy grammar.", next: 'treasure_chest_prompt_library' }, { text: 'Mouse', correct: true, feedback: "Verily! A single, brave mouse shows thee a hidden lever.", next: 'treasure_chest_prompt_library' }, { text: 'Mice', correct: false, feedback: "'Mice' is already the plural form!", next: 'treasure_chest_prompt_library' }, { text: 'Meese', correct: false, feedback: "A delightful word, but not for this creature.", next: 'treasure_chest_prompt_library' } ] },
+            'treasure_chest_prompt_library': { story: "<span class='text-5xl'>💎</span><br>Behind a dusty tapestry, thou findest a Treasure Chest! It hums with grammatical energy, locked by a complex noun riddle.<br><br><strong>Wilt thou open the chest?</strong>", options: [ { text: "Aye! Knowledge is its own reward!", next: 'treasure_question_library' }, { text: "Nay, I must not be distracted.", next: 'q23', feedback: "Thou ignorest the tempting chest and press onward." } ] },
+            'treasure_question_library': { type: 'possessive', story: "The chest's lock glows... 'Which of these sentences uses the possessive noun with true correctness?'", options: [ { text: "The dog wagged it's tail.", correct: false, feedback: "Alas! 'It's' is a dire contraction for 'it is'. Thou forfeitest 10 points!", points: -10, next: 'q23' }, { text: "All of the students's books were new.", correct: false, feedback: "Alas! For a plural ending in 's', one adds only an apostrophe. Thou forfeitest 10 points!", points: -10, next: 'q23' }, { text: "The women's meeting is at noon.", correct: true, feedback: "Verily! A brilliant deduction! Thou art rewarded with 40 points!", points: 40, next: 'q23' }, { text: "We went to the Smith's house.", correct: false, feedback: "Alas! For the home of the Smith family, one would write 'Smiths''. Thou forfeitest 10 points!", points: -10, next: 'q23' } ] },
+            'q23': { type: 'collective', story: "A tapestry reveals a painting of the entire royal <strong>family</strong>.<br><br>The noun <strong>family</strong> is a...", options: [ { text: 'Plural noun', correct: false, feedback: "The word 'family' is singular, though it contains many.", next: 'q24' }, { text: 'Proper noun', correct: false, feedback: "'Tis a type of group, not a specific name.", next: 'q24' }, { text: 'Collective noun', correct: true, feedback: "Excellent! A figure in the painting points toward a secret door.", next: 'q24' }, { text: 'Common noun', correct: false, feedback: "More specifically, 'tis a collective noun.", next: 'q24' } ] },
+            'q24': { type: 'possessive', reward: 'apple', story: "The door bears a riddle: '...the home of the Jones family?'<br><br>The correct possessive form is...", options: [ { text: "The Jones's home", correct: false, feedback: "Close, but for names ending in 's'...", next: 'q25' }, { text: "The Jone's home", correct: false, feedback: "The apostrophe must come after the full name.", next: 'q25' }, { text: "The Joneses' home", correct: false, feedback: "This would imply multiple Jones families.", next: 'q25' }, { text: "The Jones' home", correct: true, feedback: "Perfect! The door unlocks, revealing an <strong>Apple of Wisdom!</strong>", next: 'q25' } ] },
+            'q25': { type: 'common', story: "The throne room door is guarded by a single... stone <strong>golem</strong>.<br><br>The noun <strong>golem</strong> is a...", options: [ { text: 'Proper Noun', correct: false, feedback: "It is a generic monster, not a named one.", next: 'q26' }, { text: 'Collective Noun', correct: false, feedback: "A golem is a single creature of stone.", next: 'q26' }, { text: 'Common Noun', correct: true, feedback: "That is right! Thou findest its deactivation rune.", next: 'q26' }, { text: 'Abstract Noun', correct: false, feedback: "This golem is painfully solid!", next: 'q26' } ] },
+            'q26': { type: 'type', story: "The golem crumbles to dust. Thou feelest a surge of <strong>courage</strong>.<br><br>The noun <strong>courage</strong> is an...", options: [ { text: 'Idea', correct: true, feedback: "Yes! Thou channelest this feeling as thou enterest.", next: 'q27' }, { text: 'Thing', correct: false, feedback: "One cannot grasp courage in hand.", next: 'q27' }, { text: 'Person', correct: false, feedback: "'Tis a quality, not a being.", next: 'q27' }, { text: 'Place', correct: false, feedback: "It has no physical location.", next: 'q27' } ] },
+            'q27': { type: 'plurality', story: "Inside, a royal pet, a rare <strong>lizard</strong>, scurries by.<br><br>What is the plural of <strong>lizard</strong>?", options: [ { text: 'Lizardes', correct: false, feedback: "Nay, that is not the proper ending.", next: 'q28' }, { text: 'Lizards', correct: true, feedback: "A simple but essential rule of the tongue!", next: 'q28' }, { text: 'Lizardi', correct: false, feedback: "That is a plural from a more ancient language.", next: 'q28' }, { text: 'Lizard', correct: false, feedback: "That is the singular form.", next: 'q28' } ] },
+            'q28': { type: 'proper', reward: 'shield', story: "A map on a table depicts a nearby land called <strong>Eldoria</strong>.<br><br>The noun <strong>Eldoria</strong> is a...", options: [ { text: 'Common noun', correct: false, feedback: "Nay, 'tis a specific place name.", next: 'q29' }, { text: 'Proper noun', correct: true, feedback: "Correct! The map grants thee a vision, bestowing a <strong>Shield of Resilience!</strong>", next: 'q29' }, { text: 'Collective noun', correct: false, feedback: "It is one land, not a collection.", next: 'q29' }, { text: 'Abstract noun', correct: false, feedback: "'Tis a real place upon the map.", next: 'q29' } ] },
+            'q29': { type: 'possessive', story: "Thou readest a note from the queen: 'My <strong>people's</strong> safety is my first concern.'<br><br>The noun <strong>people's</strong> is...", options: [ { text: 'Singular Possessive', correct: false, feedback: "Alas, 'people' is already plural.", next: 'q30' }, { text: 'Plural', correct: false, feedback: "The apostrophe clearly signals ownership.", next: 'q30' }, { text: 'Plural Possessive', correct: true, feedback: "Verily! The safety belongs to the people.", next: 'q30' }, { text: 'Contraction', correct: false, feedback: "This is not 'people is'.", next: 'q30' } ] },
+            'q30': { type: 'common', story: "Thou seest the throne... an impressive <strong>chair</strong>.<br><br>The noun <strong>chair</strong> is a...", options: [ { text: 'Common Noun', correct: true, feedback: "Indeed. A simple noun to end thy journey to the final foe!", next: 'boss_intro' }, { text: 'Proper Noun', correct: false, feedback: "It bears no specific name.", next: 'boss_intro' }, { text: 'Collective Noun', correct: false, feedback: "'Tis but a single object.", next: 'boss_intro' }, { text: 'Abstract Noun', correct: false, feedback: "Thou couldst certainly sit upon it!", next: 'boss_intro' } ] },
+            'boss_intro': { story: "", options: [ { text: "Face Lord Vague", next: 'boss_battle' } ] }
+        };
+        const bossQuestions = [
+            { story: "...Which of these is a PROPER noun, you so-called knight...?", options: [ { text: 'Town', correct: false }, { text: 'Capital', correct: false }, { text: 'Grammaria', correct: true }, { text: 'Kingdom', correct: false } ], taunt: "Ha! You cannot even name a specific place! Pathetic!" },
+            { story: "...A group of owls is a 'parliament'. Tell me, which of these is also a specific COLLECTIVE noun...?", options: [ { text: 'Pack', correct: false }, { text: 'School', correct: false }, { text: 'Pride', correct: true }, { text: 'Colony', correct: false } ], taunt: "You fail to grasp the simple concept of the group! Thy quest is hopeless!" },
+            { story: "...And now, for the final blow! Which sentence uses the POSSESSIVE form with true correctness...?", options: [ { text: "The architects plans were brilliant.", correct: false }, { text: "The architects's plans were brilliant.", correct: false }, { text: "The architect's plans were brilliant.", correct: true }, { text: "The architects' plans were brilliant.", correct: false } ], taunt: "Ownership is a simple concept, yet you cannot master it! Begone!" }
+        ];
+        let currentBossQuestion = 0;
+        let bossHP = BOSS_HP;
+
+        // --- Game Logic ---
+        function initializeMeters() {
+            metersContainer.innerHTML = '';
+            Object.keys(nounTypes).forEach(key => { nounProgress[key] = { current: 0, max: 0, mistakes: 0 }; });
+            Object.values(gameData).forEach(node => { if (node.type && nounProgress[node.type]) { nounProgress[node.type].max++; } });
+            
+            for (const [key, value] of Object.entries(nounTypes)) {
+                if (nounProgress[key].max > 0) {
+                    const totalOnPath = nounProgress[key].max / 2;
+                    const meterWrapper = document.createElement('div');
+                    meterWrapper.innerHTML = `<div class="flex justify-between text-sm font-semibold mb-1" style="font-family: 'Inter', sans-serif;"><span>${value.label}</span><span id="meter-text-${key}">0 / ${totalOnPath}</span></div><div class="w-full bg-gray-300 rounded-full h-2.5"><div id="meter-bar-${key}" class="${value.color} h-2.5 rounded-full" style="width: 0%"></div></div>`;
+                    metersContainer.appendChild(meterWrapper);
+                }
+            }
+        }
+
+        function updateMeter(type, isCorrect) {
+            const progress = nounProgress[type];
+            if (!progress || !type) return;
+            if (isCorrect) {
+                progress.current++;
+            } else {
+                progress.mistakes++;
+            }
+            
+            const totalQuestionsOnPath = progress.max / 2;
+            const percentage = (progress.current / totalQuestionsOnPath) * 100;
+            const meterBar = document.getElementById(`meter-bar-${type}`);
+            const meterText = document.getElementById(`meter-text-${type}`);
+            if (meterBar) meterBar.style.width = `${percentage}%`;
+            if (meterText) meterText.innerText = `${progress.current} / ${totalQuestionsOnPath}`;
+        }
+
+        function updateScoreDisplay() { scoreDisplay.innerText = `Score: ${playerScore}`; }
+
+        function initializeInventory() {
+            inventory = { apple: 0, shield: 0 };
+            updateInventoryUI();
+        }
+
+        function updateInventoryUI() {
+            appleCount.innerText = inventory.apple;
+            shieldCount.innerText = inventory.shield;
+            useAppleBtn.disabled = inventory.apple <= 0;
+            useShieldBtn.disabled = true; // Shield is passive
+        }
+
+        function addItemToInventory(item) {
+            if (inventory.hasOwnProperty(item)) {
+                inventory[item]++;
+                updateInventoryUI();
+                playSound('item');
+                const itemName = item.charAt(0).toUpperCase() + item.slice(1);
+                const notification = document.createElement('div');
+                notification.className = 'notification fixed top-5 right-5 bg-yellow-500 text-black py-2 px-4 rounded-lg shadow-xl font-semibold';
+                notification.innerHTML = `🌟 Thou hast found an <strong>item: ${itemName}!</strong>`;
+                document.body.appendChild(notification);
+                setTimeout(() => { notification.remove(); }, 3000);
+            }
+        }
+        
+        function useItem(item) {
+            if (item === 'apple' && inventory.apple > 0) {
+                inventory.apple--;
+                updateInventoryUI();
+                playSound('item');
+                const node = gameData[currentNodeKey];
+                const incorrectOptions = Array.from(optionsArea.children).filter(btn => {
+                    const optionText = btn.innerText;
+                    return !node.options.find(opt => opt.text === optionText && opt.correct);
+                });
+                
+                let removedCount = 0;
+                while(removedCount < 2 && incorrectOptions.length > 0) {
+                    const randomIndex = Math.floor(Math.random() * incorrectOptions.length);
+                    const btnToRemove = incorrectOptions[randomIndex];
+                    btnToRemove.disabled = true;
+                    btnToRemove.style.opacity = '0.5';
+                    incorrectOptions.splice(randomIndex, 1);
+                    removedCount++;
+                }
+            }
+        }
+
+        function showNode(nodeKey) {
+            currentNodeKey = nodeKey;
+            if (nodeKey === 'boss_battle') { startBossBattle(); return; }
+            const node = gameData[nodeKey];
+
+            const isStartNode = nodeKey === 'start';
+            gameHeader.classList.toggle('hidden', isStartNode);
+            metersContainer.classList.toggle('hidden', isStartNode);
+            startEmoji.classList.toggle('hidden', !isStartNode);
+            controlArea.classList.toggle('hidden', !isStartNode);
+            titleContainer.classList.toggle('hidden', !isStartNode);
+
+            if (isStartNode) {
+                playerScore = 0;
+                mistakes = [];
+                chosenPath = '';
+                updateScoreDisplay();
+                initializeMeters();
+                initializeGrimoire();
+                initializeInventory();
+                storyText.innerHTML = node.story;
+                controlArea.innerHTML = '';
+                node.options.forEach(option => {
+                    const button = document.createElement('button');
+                    button.innerHTML = option.text;
+                    button.className = 'option-btn bg-[#7A5533] text-white font-bold py-3 px-8 rounded-lg shadow-lg hover:bg-[#6D4C3D] transition-colors duration-200 text-xl mx-2';
+                    button.onclick = () => selectOption(node, option);
+                    controlArea.appendChild(button);
+                });
+                optionsArea.innerHTML = '';
+                feedbackArea.innerHTML = '';
+                return;
+            }
+
+            optionsArea.innerHTML = '';
+            feedbackArea.innerHTML = '';
+            controlArea.innerHTML = '';
+            storyText.innerHTML = node.story;
+
+            const shuffledOptions = [...node.options].sort(() => Math.random() - 0.5);
+            shuffledOptions.forEach(option => {
+                const button = document.createElement('button');
+                button.innerHTML = option.text;
+                button.className = 'option-btn w-full bg-[#C1A279] text-[#4A2E1A] font-semibold p-3 rounded-lg shadow-md hover:bg-[#A98B65]';
+                button.onclick = () => selectOption(node, option);
+                optionsArea.appendChild(button);
+            });
+            updateInventoryUI();
+        }
+
+        function selectOption(node, option) {
+            if (isProcessing) return;
+            isProcessing = true;
+
+            const allButtons = document.querySelectorAll('.option-btn');
+            allButtons.forEach(button => button.disabled = true);
+            useAppleBtn.disabled = true;
+
+            if (currentNodeKey === 'start') {
+                chosenPath = option.text.includes('Market') ? 'Market Square' : 'Royal Library';
+                 setTimeout(() => { 
+                    showNode(option.next);
+                    isProcessing = false;
+                }, 500);
+                return;
+            }
+
+            // Handle points and feedback
+            if (option.hasOwnProperty('points')) { // Treasure Chest Question
+                playerScore += option.points;
+                if (option.points > 0) {
+                    playSound('correct');
+                    updateMeter(node.type, true);
+                    unlockGrimoireEntry(node.type);
+                } else {
+                    playSound('incorrect');
+                    updateMeter(node.type, false);
+                    mistakes.push({ questionNode: node, chosenAnswer: option.text });
+                }
+            } else if (option.hasOwnProperty('correct')) { // Standard Question
+                if (option.correct) {
+                    playSound('correct');
+                    playerScore += POINTS_PER_QUESTION;
+                    updateMeter(node.type, true);
+                    unlockGrimoireEntry(node.type);
+                    if (node.reward) {
+                        addItemToInventory(node.reward);
+                    }
+                } else {
+                    playSound('incorrect');
+                    updateMeter(node.type, false);
+                    mistakes.push({ questionNode: node, chosenAnswer: option.text });
+                }
+            }
+            
+            updateScoreDisplay();
+
+            if (option.feedback) {
+                const feedbackDiv = document.createElement('div');
+                let feedbackClass = '';
+                let emoji = '🛡️';
+
+                if (option.hasOwnProperty('points')) {
+                    feedbackClass = option.points > 0 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800';
+                } else if (option.hasOwnProperty('correct')) {
+                    feedbackClass = option.correct ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800';
+                } else {
+                    feedbackClass = 'bg-blue-100 text-blue-800';
+                }
+                
+                feedbackDiv.className = `feedback flex items-center gap-3 p-3 rounded-lg ${feedbackClass} border-2 ${option.correct || (option.points && option.points > 0) ? 'border-green-300' : 'border-red-300'}`;
+                feedbackDiv.innerHTML = `<span class="text-3xl">${emoji}</span><p class="text-left text-lg italic">${option.feedback}</p>`;
+                feedbackArea.appendChild(feedbackDiv);
+            }
+
+            setTimeout(() => { 
+                showNode(option.next);
+                isProcessing = false;
+            }, 4000);
+        }
+
+
+        function startBossBattle() {
+            gameContainer.classList.add('hidden');
+            bossBattleContainer.classList.remove('hidden');
+            currentBossQuestion = 0;
+            bossHP = BOSS_HP;
+            updateBattleUI();
+            presentBossQuestion();
+        }
+
+        function presentBossQuestion() {
+            bossQuestionArea.innerHTML = '';
+            battleResultArea.innerHTML = '';
+            if (currentBossQuestion >= bossQuestions.length) {
+                displayBattleResult(true);
+                return;
+            }
+            const question = bossQuestions[currentBossQuestion];
+            const questionDiv = document.createElement('div');
+            questionDiv.innerHTML = `<p class="text-2xl leading-relaxed mb-6 italic">${question.story}</p>`;
+            const optionsDiv = document.createElement('div');
+            optionsDiv.className = 'grid grid-cols-1 sm:grid-cols-2 gap-4';
+            const shuffledOptions = [...question.options].sort(() => Math.random() - 0.5);
+            shuffledOptions.forEach(opt => {
+                const button = document.createElement('button');
+                button.innerHTML = opt.text;
+                button.className = 'option-btn w-full bg-[#C1A279] text-[#4A2E1A] font-semibold p-3 rounded-lg shadow-md hover:bg-[#A98B65]';
+                button.onclick = () => handleBossAnswer(opt, question.taunt);
+                optionsDiv.appendChild(button);
+            });
+            questionDiv.appendChild(optionsDiv);
+            bossQuestionArea.appendChild(questionDiv);
+        }
+
+        function handleBossAnswer(option, taunt) {
+            if (isProcessing) return;
+            isProcessing = true;
+            Array.from(bossQuestionArea.querySelectorAll('button')).forEach(b => b.disabled = true);
+            
+            let feedbackText = '';
+            if (option.correct) {
+                playSound('correct');
+                feedbackText = `<div class="feedback flex items-center gap-3 p-3 rounded-lg bg-green-100 text-green-800 border-2 border-green-300"><span class="text-3xl">⚔️</span><p class="text-left text-lg italic">A direct hit! Lord Vague takes 100 damage!</p></div>`;
+                bossHP = Math.max(0, bossHP - 100);
+            } else {
+                playSound('incorrect');
+                if (inventory.shield > 0) {
+                    inventory.shield--;
+                    updateInventoryUI();
+                    feedbackText = `<div class="feedback flex items-center gap-3 p-3 rounded-lg bg-blue-100 text-blue-800 border-2 border-blue-300"><span class="text-3xl">🛡️</span><p class="text-left text-lg italic">Thy Shield of Resilience absorbed the blow! Thou takest no damage!</p></div>`;
+                } else {
+                    feedbackText = `<div class="feedback flex items-center gap-3 p-3 rounded-lg bg-red-100 text-red-800 border-2 border-red-300"><span class="text-3xl">💥</span><p class="text-left text-lg italic"><strong class='font-cinzel text-red-900'>Lord Vague sneers:</strong> "${taunt}"<br>Thou takest 150 damage!</p></div>`;
+                    playerScore = Math.max(0, playerScore - 150);
+                }
+            }
+            battleResultArea.innerHTML = feedbackText;
+            
+            setTimeout(() => {
+                animateHpChange();
+                setTimeout(() => {
+                    if (playerScore <= 0 || (currentBossQuestion >= bossQuestions.length -1 && bossHP > 0)) {
+                        displayBattleResult(false);
+                    } else {
+                        currentBossQuestion++;
+                        presentBossQuestion();
+                    }
+                    isProcessing = false;
+                }, 1500);
+            }, 1000);
+        }
+
+        function animateHpChange() {
+            playSound('battle');
+            playerBattleArea.classList.add('shake-animation');
+            bossBattleArea.classList.add('shake-animation');
+            updateBattleUI();
+            setTimeout(() => {
+                playerBattleArea.classList.remove('shake-animation');
+                bossBattleArea.classList.remove('shake-animation');
+            }, 500);
+        }
+
+        function updateBattleUI() {
+            const maxPlayerHp = 15 * POINTS_PER_QUESTION;
+            playerHpText.innerText = `HP: ${playerScore} / ${maxPlayerHp}`;
+            playerHpBarInner.style.width = `${(playerScore / maxPlayerHp) * 100}%`;
+            playerHpBarInner.innerText = `${playerScore}`;
+            
+            bossHpText.innerText = `HP: ${bossHP} / ${BOSS_HP}`;
+            bossHpBarInner.style.width = `${(bossHP / BOSS_HP) * 100}%`;
+            bossHpBarInner.innerText = `${bossHP}`;
+        }
+
+        function displayBattleResult(didWin) {
+            bossQuestionArea.innerHTML = '';
+            didWin = didWin && playerScore > 0 && bossHP <= 0;
+            showReportCard(didWin);
+        }
+
+        function showReportCard(didWin) {
+            bossBattleContainer.classList.add('hidden');
+            reportCardContainer.classList.remove('hidden');
+            reportCardContainer.innerHTML = ''; // Clear previous report
+
+            // --- Calculate Stats ---
+            let strongest = { subject: 'N/A', score: -1 };
+            let weakest = { subject: 'N/A', score: 101 };
+            let grimoireUnlocked = 0;
+
+            for (const key in nounProgress) {
+                const progress = nounProgress[key];
+                const totalQuestionsOnPath = progress.max / 2;
+                if (totalQuestionsOnPath > 0) {
+                    const totalAnswered = progress.current + progress.mistakes;
+                    const percentage = totalAnswered > 0 ? (progress.current / totalAnswered) * 100 : 0;
+
+                    if (percentage >= strongest.score) {
+                        strongest = { subject: nounTypes[key].label, score: percentage };
+                    }
+                    if (percentage < weakest.score) {
+                        weakest = { subject: nounTypes[key].label, score: percentage };
+                    }
+                }
+            }
+            if (mistakes.length === 0) {
+                weakest.subject = "None! A perfect run!";
+            }
+
+            for (const key in grimoireState) {
+                if (grimoireState[key]) {
+                    grimoireUnlocked++;
+                }
+            }
+
+            // --- Build UI ---
+            let resultHTML = '';
+            if (didWin) {
+                playSound('win');
+                resultHTML = `<h2 class="text-3xl font-bold text-green-700 mb-4">Victory!</h2><p class="text-lg">Congratulations, Noun Knight! Thou hast defeated Lord Vague and restored order! 🎉</p>`;
+            } else {
+                playSound('incorrect');
+                resultHTML = `<h2 class="text-3xl font-bold text-red-700 mb-4">Defeat!</h2><p class="text-lg">Thy knowledge was not enough to overcome Lord Vague. Study the Grimoire and try again! 💔</p>`;
+            }
+            
+            const reportHTML = `
+                <h1 class="text-3xl sm:text-4xl font-bold mb-4 text-[#6D4C3D]">Quest Report</h1>
+                ${resultHTML}
+                <hr class="border-t-2 border-[#C1A279] w-2/3 mx-auto my-6">
+                <div class="text-left space-y-3 text-lg">
+                    <p><strong>Final Score:</strong> <span class="font-bold text-blue-600">${playerScore} / 300</span></p>
+                    <p><strong>Path Chosen:</strong> ${chosenPath}</p>
+                    <p><strong>Strongest Subject:</strong> <span class="text-green-600 font-semibold">${strongest.subject}</span></p>
+                    <p><strong>Needs Improvement:</strong> <span class="text-yellow-600 font-semibold">${weakest.subject}</span></p>
+                    <p><strong>Grimoire Entries:</strong> ${grimoireUnlocked} / ${Object.keys(nounTypes).length} Unlocked</p>
+                </div>
+            `;
+            reportCardContainer.innerHTML = reportHTML;
+
+            const buttonContainer = document.createElement('div');
+            buttonContainer.className = 'mt-8 flex justify-center gap-4 flex-wrap';
+
+            const playAgainBtn = document.createElement('button');
+            playAgainBtn.innerText = 'Attempt Anew';
+            playAgainBtn.className = 'bg-[#7A5533] text-white font-bold py-3 px-8 rounded-lg shadow-lg hover:bg-[#6D4C3D] option-btn text-xl';
+            playAgainBtn.onclick = () => resetGame();
+            buttonContainer.appendChild(playAgainBtn);
+
+            if (mistakes.length > 0) {
+                const reviewBtn = document.createElement('button');
+                reviewBtn.innerText = 'Review Missteps';
+                reviewBtn.className = 'bg-blue-600 text-white font-bold py-3 px-8 rounded-lg shadow-lg hover:bg-blue-800 option-btn text-xl';
+                reviewBtn.onclick = () => showReviewScreen();
+                buttonContainer.appendChild(reviewBtn);
+            }
+            reportCardContainer.appendChild(buttonContainer);
+        }
+
+        function showReviewScreen() {
+            playSound('click');
+            reportCardContainer.classList.add('hidden');
+            bossBattleContainer.classList.add('hidden');
+            reviewContainer.classList.remove('hidden');
+            reviewContent.innerHTML = '';
+            mistakes.forEach(mistake => {
+                const qNode = mistake.questionNode;
+                const correctOpt = qNode.options.find(opt => opt.correct).text;
+                const questionHTML = `
+                    <div class="bg-stone-100 p-4 rounded-lg border border-stone-300">
+                        <div class="text-lg mb-4 italic">${qNode.story}</div>
+                        <p class="text-red-600 font-semibold text-lg">Thy Answer: <span class="font-normal">${mistake.chosenAnswer}</span></p>
+                        <p class="text-green-600 font-semibold text-lg">Correct Answer: <span class="font-normal">${correctOpt}</span></p>
+                    </div>
+                `;
+                reviewContent.innerHTML += questionHTML;
+            });
+        }
+        
+        function resetGame() {
+            playSound('click');
+            bossBattleContainer.classList.add('hidden');
+            reviewContainer.classList.add('hidden');
+            reportCardContainer.classList.add('hidden');
+            gameContainer.classList.remove('hidden');
+            battleResultArea.innerHTML = '';
+            showNode('start');
+        }
+
+        function initializeGrimoire() { for (const key in nounTypes) { grimoireState[key] = false; } }
+        function unlockGrimoireEntry(type) {
+            if (type && grimoireState[type] === false) {
+                grimoireState[type] = true;
+                const notification = document.createElement('div');
+                notification.className = 'notification fixed top-5 right-5 bg-purple-600 text-white py-2 px-4 rounded-lg shadow-xl font-semibold';
+                notification.innerHTML = `✨ <strong>${nounTypes[type].label}</strong> entry added to Grimoire!`;
+                document.body.appendChild(notification);
+                setTimeout(() => { notification.remove(); }, 3000);
+            }
+        }
+        function openGrimoire() {
+            playSound('click');
+            grimoireContent.innerHTML = '';
+            for (const [key, value] of Object.entries(nounTypes)) {
+                const entryDiv = document.createElement('div');
+                entryDiv.className = `p-4 rounded-lg border-2 ${grimoireState[key] ? 'border-yellow-500 bg-yellow-50' : 'border-gray-400 bg-gray-100'}`;
+                entryDiv.innerHTML = grimoireState[key] ? `<h3 class="text-xl font-bold text-[#6D4C3D]">${value.label}</h3><p class="mt-2 text-lg">${value.def}</p><p class="mt-1 text-base italic">${value.ex}</p>` : `<h3 class="text-xl font-bold text-gray-500">???</h3><p class="mt-2 text-lg text-gray-500">Answer a question of this type correctly to unlock.</p>`;
+                grimoireContent.appendChild(entryDiv);
+            }
+            grimoireModal.classList.remove('opacity-0', 'pointer-events-none', '-translate-y-10');
+        }
+        function closeGrimoire() {
+            playSound('click');
+            grimoireModal.classList.add('opacity-0', 'pointer-events-none', '-translate-y-10');
+        }
+
+        // --- Event Listeners ---
+        startBtn.addEventListener('click', () => {
+            if (!soundsReady) {
+                Tone.start();
+                soundsReady = true;
+            }
+            playSound('click');
+            showNode('start');
+        });
+
+        homeBtn.addEventListener('click', () => {
+             resetGame();
+        });
+
+        grimoireBtn.addEventListener('click', openGrimoire);
+        grimoireCloseBtn.addEventListener('click', closeGrimoire);
+        reviewDoneBtn.addEventListener('click', resetGame);
+        useAppleBtn.addEventListener('click', () => useItem('apple'));
+        
+        // Initial setup
+        showNode('start');
+    </script>
+</body>
+</html>
+
