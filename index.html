@@ -31,12 +31,12 @@
       radial-gradient(ellipse at 50% -10%, rgba(255,247,224,.9), rgba(0,0,0,0) 60%),
       radial-gradient(ellipse at 50% 120%, rgba(58,36,16,.35), rgba(0,0,0,0) 55%),
       linear-gradient(160deg, var(--r-bg) 0%, var(--vellum-2) 60%, var(--vellum-3) 100%);
-    background-attachment:fixed; transition:background 1s ease;
+    background-attachment:scroll; transition:background 1s ease;
     display:flex; align-items:flex-start; justify-content:center; padding:18px 12px 60px;
   }
-  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.10;mix-blend-mode:multiply;
+  body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;z-index:0;opacity:.10;mix-blend-mode:multiply;
     background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='120' height='120' filter='url(%23n)' opacity='0.5'/></svg>");}
-  .motes{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .motes{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;z-index:0;overflow:hidden}
   .mote{position:absolute;width:6px;height:6px;border-radius:50%;background:radial-gradient(circle,var(--gold-2),rgba(232,199,102,0));opacity:.5;animation:drift linear infinite}
   @keyframes drift{from{transform:translateY(110vh)}to{transform:translateY(-10vh) translateX(40px)}}
 
@@ -51,7 +51,7 @@
 
   .panel{width:100%;max-width:840px;margin:0 auto;background:linear-gradient(180deg,var(--r-panel),#FBF2DC);
     border-radius:16px;box-shadow:var(--shadow);border:1px solid var(--r-frame);position:relative;padding:26px 22px}
-  .panel::before{content:"";position:absolute;inset:8px;border:2px solid var(--r-frame);border-radius:10px;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(154,116,42,.35)}
+  .panel::before{content:"";position:absolute;top:8px;right:8px;bottom:8px;left:8px;border:2px solid var(--r-frame);border-radius:10px;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(154,116,42,.35)}
   .panel.narrow{max-width:640px}
   .panel-inner{position:relative;z-index:1}
   /* illuminated knotwork corners injected by JS */
@@ -162,7 +162,7 @@
   .floatnum{position:fixed;font-family:'Cinzel',serif;font-weight:900;font-size:26px;pointer-events:none;z-index:70;animation:floatnum 1s ease-out forwards;text-shadow:0 2px 4px rgba(0,0,0,.4)}
   @keyframes floatnum{0%{opacity:1;transform:translateY(0) scale(.8)}100%{opacity:0;transform:translateY(-46px) scale(1.2)}}
   /* sword swipe on boss hit */
-  .swipe{position:absolute;inset:0;pointer-events:none;overflow:visible}
+  .swipe{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;overflow:visible}
   .swipe::after{content:"";position:absolute;top:10%;left:-20%;width:140%;height:8px;background:linear-gradient(90deg,rgba(255,255,255,0),#fff,rgba(255,255,255,0));transform:rotate(-32deg) translateX(-60%);opacity:0}
   .swipe.go::after{animation:swordSwipe .45s ease-out}
   @keyframes swordSwipe{0%{opacity:0;transform:rotate(-32deg) translateX(-60%)}30%{opacity:1}100%{opacity:0;transform:rotate(-32deg) translateX(60%)}}
@@ -174,7 +174,7 @@
   @keyframes recoil{0%{transform:translateX(0)}40%{transform:translateX(18px) rotate(3deg)}100%{transform:translateX(0)}}
 
   /* Modal */
-  .modal{position:fixed;inset:0;z-index:60;background:rgba(30,18,8,.62);display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .25s}
+  .modal{position:fixed;top:0;right:0;bottom:0;left:0;z-index:60;background:rgba(30,18,8,.62);display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .25s}
   .modal.open{opacity:1;pointer-events:auto}
   .modal .sheet{width:100%;max-width:760px;max-height:86vh;overflow:auto;background:linear-gradient(180deg,#FFFBF0,#FBF2DC);border-radius:16px;border:1px solid var(--gold-deep);box-shadow:var(--shadow);position:relative;padding:24px;transform:translateY(12px);transition:transform .25s}
   .modal.open .sheet{transform:none}
@@ -188,7 +188,7 @@
   .grim-card .def{font-size:15px;line-height:1.5}
   .grim-card .ex{font-size:14px;font-style:italic;color:var(--ink-soft);margin-top:6px}
   .grim-card .mast{font-family:'Inter',sans-serif;font-size:11px;margin-top:8px;color:var(--verd)}
-  .grim-card.gild::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(255,255,255,0) 30%,rgba(255,240,190,.9) 50%,rgba(255,255,255,0) 70%);transform:translateX(-120%);animation:gildSweep 1.1s ease}
+  .grim-card.gild::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(120deg,rgba(255,255,255,0) 30%,rgba(255,240,190,.9) 50%,rgba(255,255,255,0) 70%);transform:translateX(-120%);animation:gildSweep 1.1s ease}
   @keyframes gildSweep{to{transform:translateX(120%)}}
 
   .shop-item,.armory-row{display:flex;align-items:center;gap:12px;background:#FCF4DF;border:2px solid var(--gold-deep);border-radius:12px;padding:12px 14px}
@@ -209,7 +209,7 @@
   @keyframes sparkle{0%{opacity:0;transform:scale(.4)}30%{opacity:1}100%{opacity:0;transform:scale(1.5) translateY(-24px)}}
 
   /* page turn */
-  #page-turn{position:fixed;inset:0;z-index:95;pointer-events:none;perspective:1600px;display:none}
+  #page-turn{position:fixed;top:0;right:0;bottom:0;left:0;z-index:95;pointer-events:none;perspective:1600px;display:none}
   #page-turn.go{display:block}
   #page-turn .leaf{position:absolute;top:0;left:0;width:50%;height:100%;transform-origin:right center;background:linear-gradient(90deg,rgba(0,0,0,.05),rgba(255,251,240,.98) 40%,#fff);box-shadow:0 0 40px rgba(0,0,0,.3);animation:pageTurn .55s ease-in forwards}
   @keyframes pageTurn{0%{transform:rotateY(0)}100%{transform:rotateY(-170deg)}}
@@ -241,15 +241,15 @@
         <div class="ui" style="font-size:11px;color:var(--ink-soft);margin-top:3px" id="xp-label">0 XP</div>
       </div>
       <div class="items" id="items">
-        <button class="islot" id="it-apple" title="Apple of Wisdom — removes two wrong answers">🍎<span class="n" id="c-apple">0</span></button>
-        <button class="islot" id="it-scroll" title="Scroll of Insight — reveals a hint">📜<span class="n" id="c-scroll">0</span></button>
-        <button class="islot disabled" id="it-shield" title="Shield of Resilience — used automatically in the final battle">🛡️<span class="n" id="c-shield">0</span></button>
-        <button class="islot disabled" id="it-draught" title="Health Draught — used in the final battle">🧪<span class="n" id="c-draught">0</span></button>
-        <button class="iconbtn" id="btn-armory" title="Armory — customize your knight">⚔️</button>
-        <button class="iconbtn" id="btn-shop" title="Merchant's Cart">🛒</button>
-        <button class="iconbtn" id="btn-grim" title="Grammar Grimoire">📖</button>
-        <button class="iconbtn" id="btn-map" title="Return to the map">🗺️</button>
-        <button class="iconbtn" id="btn-settings" title="Settings">⚙️</button>
+        <button type="button" class="islot" id="it-apple" title="Apple of Wisdom — removes two wrong answers">🍎<span class="n" id="c-apple">0</span></button>
+        <button type="button" class="islot" id="it-scroll" title="Scroll of Insight — reveals a hint">📜<span class="n" id="c-scroll">0</span></button>
+        <button type="button" class="islot disabled" id="it-shield" title="Shield of Resilience — used automatically in the final battle">🛡️<span class="n" id="c-shield">0</span></button>
+        <button type="button" class="islot disabled" id="it-draught" title="Health Draught — used in the final battle">🧪<span class="n" id="c-draught">0</span></button>
+        <button type="button" class="iconbtn" id="btn-armory" title="Armory — customize your knight">⚔️</button>
+        <button type="button" class="iconbtn" id="btn-shop" title="Merchant's Cart">🛒</button>
+        <button type="button" class="iconbtn" id="btn-grim" title="Grammar Grimoire">📖</button>
+        <button type="button" class="iconbtn" id="btn-map" title="Return to the map">🗺️</button>
+        <button type="button" class="iconbtn" id="btn-settings" title="Settings">⚙️</button>
       </div>
     </div>
   </div>
@@ -266,8 +266,8 @@
         <p class="story" style="max-width:52ch;margin:0 auto 8px">The Kingdom of <b>Grammaria</b> has fallen into confusion. The villain <span class="black" style="color:var(--verm);font-size:1.15em">Lord Vague</span> has clouded every noun in fog. Only a knight who can name the world precisely may lift the mist.</p>
         <p class="story" style="max-width:52ch;margin:0 auto 18px;color:var(--ink-soft)">Journey through five regions, master eleven kinds of noun, and face Lord Vague in his keep.</p>
         <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
-          <button class="btn gold" id="btn-begin">Begin the Quest</button>
-          <button class="btn ghost" id="btn-continue" style="display:none">Continue Quest</button>
+          <button type="button" class="btn gold" id="btn-begin">Begin the Quest</button>
+          <button type="button" class="btn ghost" id="btn-continue" style="display:none">Continue Quest</button>
         </div>
         <p class="ui" id="title-hint" style="font-size:12px;color:var(--ink-soft);margin-top:14px">Tip: answer with keys 1–4, and press Enter to continue.</p>
         <div class="flourish" style="margin-top:12px">✦ ❧ ✦</div>
@@ -342,7 +342,7 @@
 
 <!-- GRIMOIRE -->
 <div class="modal" id="modal-grim"><div class="sheet">
-  <button class="close-x" data-close="modal-grim" aria-label="Close">&times;</button>
+  <button type="button" class="close-x" data-close="modal-grim" aria-label="Close">&times;</button>
   <h2 style="text-align:center;color:var(--royal);font-size:24px;margin:.1em 0">The Grammar Grimoire</h2>
   <p class="ui" style="text-align:center;font-size:12px;color:var(--ink-soft);margin-top:2px">Answer a noun type correctly to inscribe its page.</p>
   <hr style="border:none;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:14px auto;width:70%">
@@ -351,7 +351,7 @@
 
 <!-- SHOP -->
 <div class="modal" id="modal-shop"><div class="sheet" style="max-width:560px">
-  <button class="close-x" data-close="modal-shop" aria-label="Close">&times;</button>
+  <button type="button" class="close-x" data-close="modal-shop" aria-label="Close">&times;</button>
   <h2 style="text-align:center;color:var(--gold-deep);font-size:24px;margin:.1em 0">The Merchant's Cart</h2>
   <p class="ui" style="text-align:center;font-size:12px;color:var(--ink-soft);margin-top:2px">🪙 <span id="shop-gold">0</span> gold in thy purse</p>
   <hr style="border:none;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:14px auto;width:70%">
@@ -360,7 +360,7 @@
 
 <!-- ARMORY -->
 <div class="modal" id="modal-armory"><div class="sheet" style="max-width:560px">
-  <button class="close-x" data-close="modal-armory" aria-label="Close">&times;</button>
+  <button type="button" class="close-x" data-close="modal-armory" aria-label="Close">&times;</button>
   <h2 style="text-align:center;color:var(--r-accent);font-size:24px;margin:.1em 0">The Armory</h2>
   <p class="ui" style="text-align:center;font-size:12px;color:var(--ink-soft);margin-top:2px">Your armor advances automatically with your rank. Choose your heraldry below.</p>
   <hr style="border:none;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:14px auto;width:70%">
@@ -373,14 +373,14 @@
 
 <!-- SETTINGS -->
 <div class="modal" id="modal-settings"><div class="sheet" style="max-width:460px">
-  <button class="close-x" data-close="modal-settings" aria-label="Close">&times;</button>
+  <button type="button" class="close-x" data-close="modal-settings" aria-label="Close">&times;</button>
   <h2 style="text-align:center;color:var(--ink);font-size:22px;margin:.1em 0">Settings</h2>
   <hr style="border:none;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:14px auto;width:70%">
   <label style="display:flex;align-items:center;justify-content:space-between;padding:10px 4px;font-size:17px"><span>🔊 Sound</span><input type="checkbox" id="set-sound" style="width:22px;height:22px"></label>
   <label style="display:flex;align-items:center;justify-content:space-between;padding:10px 4px;font-size:17px"><span>🎞️ Reduced motion</span><input type="checkbox" id="set-motion" style="width:22px;height:22px"></label>
   <hr style="border:none;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:14px auto;width:70%">
   <div style="text-align:center">
-    <button class="btn verm" id="set-reset" style="font-size:15px;padding:10px 18px">Reset All Progress</button>
+    <button type="button" class="btn verm" id="set-reset" style="font-size:15px;padding:10px 18px">Reset All Progress</button>
     <p class="ui" style="font-size:11px;color:var(--ink-soft);margin-top:8px">Erases ranks, gold, seals, heraldry, and Grimoire pages.</p>
   </div>
 </div></div>
@@ -1052,10 +1052,10 @@ function validateData(){
 </script>
 <script>
 /* ================= GAME LOGIC ================= */
-const SAVE_KEY='nounQuestState', GAME_VERSION='4.0', SCHEMA_VERSION=1;
+const SAVE_KEY='nounQuestState', GAME_VERSION='4.0.1', SCHEMA_VERSION=1;
 const QUESTIONS_PER_REGION=8, HERO_MAX=100, BOSS_MAX=100;
 const $=id=>document.getElementById(id);
-const el=(t,c,h)=>{const e=document.createElement(t); if(c)e.className=c; if(h!=null)e.innerHTML=h; return e;};
+const el=(t,c,h)=>{const e=document.createElement(t); if(t==='button')e.type='button'; if(c)e.className=c; if(h!=null)e.innerHTML=h; return e;};
 function shuffle(a){const x=a.slice(); for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [x[i],x[j]]=[x[j],x[i]];} return x;}
 function sample(a,n){return shuffle(a).slice(0,Math.min(n,a.length));}
 
@@ -1261,7 +1261,7 @@ function feedback(target,kind,em,text){ const b=$(target); b.innerHTML=''; b.app
 function checkRankUp(){ const i=rankIndex(); if(i!==lastRankIdx){ if(i>lastRankIdx){ sfx('levelup'); flipBadge(); notify(`🎖️ Promoted to <b>${RANKS[i].name}</b>!`,'gold'); if(i>=1) renderKnightInto('title-knight'); } lastRankIdx=i; } }
 function lockOpts(box){ box.querySelectorAll('.opt').forEach(b=>b.disabled=true); }
 function buildOpts(box,q,handler){ box.innerHTML='';
-  shuffle(q.opts).forEach((o,i)=>{ const b=el('button','opt'); b.type='button'; b.dataset.text=o.t; b.innerHTML=`<span class="seal">${i+1}</span>${o.t}`; b.onclick=()=>handler(q,o,b); box.appendChild(b); }); }
+  shuffle(q.opts).forEach((o,i)=>{ const b=el('button','opt'); b.dataset.text=o.t; b.dataset.key=String(i+1); b.innerHTML=`<span class="seal">${i+1}</span>${o.t}`; b.onclick=()=>handler(q,o,b); box.appendChild(b); }); }
 
 /* ---- Region ---- */
 let regionKey=null,regionQs=[],regionIdx=0,regionAnswerable=false;
@@ -1397,7 +1397,7 @@ function useItem(it){ if(currentScreen!=='scr-region'||!regionAnswerable) return
 /* ---- Keyboard ---- */
 document.addEventListener('keydown',e=>{ if(['1','2','3','4'].includes(e.key)){ let box=null;
     if(currentScreen==='scr-region'&&regionAnswerable) box=$('region-opts'); else if(currentScreen==='scr-boss'&&bossAnswerable) box=$('boss-opts');
-    if(box){ const opts=box.querySelectorAll('.opt:not(:disabled)'); const o=opts[parseInt(e.key,10)-1]; if(o) o.click(); }
+    if(box){ const o=box.querySelector('.opt[data-key="'+e.key+'"]'); if(o&&!o.disabled) o.click(); }
   } else if(e.key==='Enter'){ const nb=currentScreen==='scr-region'?$('region-next'):currentScreen==='scr-boss'?$('boss-next'):null; if(nb){ const b=nb.querySelector('button'); if(b){ e.preventDefault(); b.click(); } }
   } else if(e.key==='Escape'){ document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open')); } });
 
@@ -1420,20 +1420,24 @@ function runSelfTests(){ const out=[],ok=(n,c)=>out.push((c?'PASS':'FAIL')+' —
   let rt='(skipped)'; try{const s=JSON.stringify(S);localStorage.setItem('__t',s);rt=localStorage.getItem('__t')===s;localStorage.removeItem('__t');}catch(e){}
   ok('localStorage round-trip',rt===true||typeof rt==='string');
   const fails=out.filter(l=>l[0]==='F').length;
-  document.body.innerHTML=`<pre style="font-family:Inter,monospace;padding:28px;font-size:15px;line-height:1.7">NOUN QUEST v${GAME_VERSION} — SELF TESTS
-${'='.repeat(42)}
-${out.join('\n')}
-${'='.repeat(42)}
-${fails===0?'ALL PASS ✓':fails+' FAILURE(S) ✗'}
-
-Questions: ${v.qCount} | Regions: ${v.regions} | Categories: ${v.cats} | Boss Qs: ${v.boss}</pre>`;
+  const preTxt=`NOUN QUEST v${GAME_VERSION} — SELF TESTS\n${'='.repeat(42)}\n${out.join('\n')}\n${'='.repeat(42)}\n${fails===0?'ALL PASS \u2713':fails+' FAILURE(S) \u2717'}\n\nQuestions: ${v.qCount} | Regions: ${v.regions} | Categories: ${v.cats} | Boss Qs: ${v.boss}`;
+  const ov=el('div'); ov.id='selftest-overlay'; ov.setAttribute('role','dialog');
+  ov.style.cssText='position:fixed;top:0;right:0;bottom:0;left:0;z-index:9999;background:rgba(20,12,6,.92);overflow:auto;padding:24px';
+  const bx=el('div'); bx.style.cssText='max-width:680px;margin:0 auto;background:#FFFBF0;border-radius:12px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.4)';
+  const pre=el('pre'); pre.style.cssText='font-family:Inter,monospace;font-size:14px;line-height:1.7;white-space:pre-wrap;word-break:break-word;margin:0;color:#2A1A10'; pre.textContent=preTxt;
+  const cbtn=el('button',null,'Close and play \u2192'); cbtn.style.cssText='margin-top:16px;font:700 16px Inter,sans-serif;padding:10px 18px;border:none;border-radius:10px;background:#1E466E;color:#fff;cursor:pointer'; cbtn.onclick=()=>ov.remove();
+  bx.appendChild(pre); bx.appendChild(cbtn); ov.appendChild(bx); document.body.appendChild(ov);
   console.log(out.join('\n'));
 }
 
 /* ---- Wiring + boot ---- */
+function progressed(){ return S.xp>0 || Object.values(S.seals).some(Boolean) || S.stats.bossDefeats>0 || S.stats.regionsCleared>0; }
+function refreshTitleButtons(){ if(progressed()){ $('btn-continue').style.display='inline-block'; $('btn-begin').textContent='New Quest'; } else { $('btn-continue').style.display='none'; $('btn-begin').textContent='Begin the Quest'; } }
+function resetProgress(){ S=freshState(); save(); applySettings(); lastRankIdx=0; renderKnightInto('title-knight'); $('title-divider').innerHTML=ART.divider('#C69A3E','#8E2420'); refreshTitleButtons(); renderHUD(); }
+function enterMap(){ initSound(); sfx('click'); lastRankIdx=rankIndex(); renderMap(); show('scr-map',{turn:true}); }
 function wire(){
-  const beginOrContinue=()=>{ initSound(); sfx('click'); lastRankIdx=rankIndex(); renderMap(); show('scr-map',{turn:true}); };
-  $('btn-begin').onclick=beginOrContinue; $('btn-continue').onclick=beginOrContinue;
+  $('btn-continue').onclick=enterMap;
+  $('btn-begin').onclick=()=>{ initSound(); if(progressed()){ if(!confirm('Start a NEW quest? This erases your current rank, gold, seals, and Grimoire.')) return; resetProgress(); } enterMap(); };
   $('btn-map').onclick=()=>{ sfx('click'); renderMap(); show('scr-map',{turn:true}); };
   $('btn-grim').onclick=openGrimoire; $('btn-shop').onclick=openShop; $('btn-armory').onclick=openArmory;
   $('btn-settings').onclick=()=>{ sfx('click'); applySettings(); openModal('modal-settings'); };
@@ -1442,15 +1446,14 @@ function wire(){
   $('it-apple').onclick=()=>useItem('apple'); $('it-scroll').onclick=()=>useItem('scroll');
   $('set-sound').onchange=e=>{ S.settings.sound=e.target.checked; if(e.target.checked) initSound(); save(); };
   $('set-motion').onchange=e=>{ S.settings.motion=!e.target.checked; applySettings(); save(); };
-  $('set-reset').onclick=()=>{ if(confirm('Erase all progress? This cannot be undone.')){ S=freshState(); save(); applySettings(); closeModal('modal-settings'); lastRankIdx=0; renderKnightInto('title-knight'); $('btn-continue').style.display='none'; $('btn-begin').textContent='Begin the Quest'; renderMap(); show('scr-title'); renderHUD(); notify('Progress reset.',''); } };
+  $('set-reset').onclick=()=>{ if(confirm('Erase all progress? This cannot be undone.')){ resetProgress(); closeModal('modal-settings'); show('scr-title'); notify('Progress reset.',''); } };
 }
 function spawnMotes(){ const w=$('motes'); for(let i=0;i<14;i++){ const m=el('div','mote'); m.style.left=Math.random()*100+'%'; m.style.animationDuration=(14+Math.random()*16)+'s'; m.style.animationDelay=(-Math.random()*20)+'s'; m.style.transform='scale('+(0.6+Math.random()*1.4)+')'; w.appendChild(m); } }
 function boot(){ const had=load();
   if(!had && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) S.settings.motion=false;
   spawnMotes(); cornerize(); wire(); applyTheme(null); applySettings(); lastRankIdx=rankIndex();
   renderKnightInto('title-knight'); $('title-divider').innerHTML=ART.divider('#C69A3E','#8E2420');
-  const progressed=S.xp>0||Object.values(S.seals).some(Boolean)||S.stats.bossDefeats>0;
-  if(had&&progressed){ $('btn-continue').style.display='inline-block'; $('btn-begin').textContent='New Quest'; }
+  refreshTitleButtons();
   renderHUD(); show('scr-title');
   if(new URLSearchParams(location.search).has('test')) runSelfTests();
 }
