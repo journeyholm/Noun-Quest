@@ -209,10 +209,10 @@
   @keyframes sparkle{0%{opacity:0;transform:scale(.4)}30%{opacity:1}100%{opacity:0;transform:scale(1.5) translateY(-24px)}}
 
   /* page turn */
-  #page-turn{position:fixed;top:0;right:0;bottom:0;left:0;z-index:95;pointer-events:none;perspective:1600px;display:none}
+  #page-turn{position:fixed;top:0;right:0;bottom:0;left:0;z-index:95;pointer-events:none;display:none;overflow:hidden}
   #page-turn.go{display:block}
-  #page-turn .leaf{position:absolute;top:0;left:0;width:50%;height:100%;transform-origin:right center;background:linear-gradient(90deg,rgba(0,0,0,.05),rgba(255,251,240,.98) 40%,#fff);box-shadow:0 0 40px rgba(0,0,0,.3);animation:pageTurn .55s ease-in forwards}
-  @keyframes pageTurn{0%{transform:rotateY(0)}100%{transform:rotateY(-170deg)}}
+  #page-turn .leaf{position:absolute;top:0;bottom:0;left:0;width:100%;background:linear-gradient(90deg,rgba(255,251,240,0),rgba(255,251,240,.94) 50%,rgba(255,251,240,0));animation:pageSweep .5s ease-in-out forwards}
+  @keyframes pageSweep{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
 
   .reduced *{animation-duration:.001s !important;transition-duration:.001s !important}
   .reduced .motes,.reduced .mote,.reduced #page-turn{display:none !important}
@@ -1320,6 +1320,7 @@ function answerBoss(q,o,btn){ if(!bossAnswerable) return; bossAnswerable=false; 
   box.querySelectorAll('.opt').forEach(b=>{ if(b.dataset.text===q.opts.find(x=>x.c).t) b.classList.add('correct'); });
   const bf=$('boss-fighter'), hf=$('hero-fighter');
   if(o.c){ btn.classList.add('correct'); sfx('hit'); bossHp=Math.max(0,bossHp-20); run.xp+=25; S.xp+=25; S.stats.totalCorrect++;
+    setPhase();
     floatNum(bf,'-20','var(--verm)');
     if(S.settings.motion){ bf.classList.add('recoil'); const sw=$('boss-swipe'); sw.classList.remove('go'); void sw.offsetWidth; sw.classList.add('go'); bf.classList.add('shake'); }
     feedback('boss-feedback','good','⚔️',`A precise strike! ${o.f} <b>Lord Vague takes 20 damage.</b>`);
@@ -1331,7 +1332,7 @@ function answerBoss(q,o,btn){ if(!bossAnswerable) return; bossAnswerable=false; 
       if(S.settings.motion){ bf.classList.add('attacking'); hf.classList.add('shake'); }
       feedback('boss-feedback','bad','💥',`<span class="black" style="font-size:1.05em">Vague sneers:</span> “${q.taunt}” <b>Thou takest 25 damage.</b>`); } }
   setTimeout(()=>{ bf.classList.remove('shake','recoil','attacking'); hf.classList.remove('shake'); },650);
-  checkRankUp(); setPhase(); updateHP('hero',heroHp); updateHP('boss',bossHp); renderHUD(); save();
+  checkRankUp(); updateHP('hero',heroHp); updateHP('boss',bossHp); renderHUD(); save();
   const done=heroHp<=0||bossHp<=0; const nb=el('button',done?'btn gold':'btn verm',done?'See the Outcome':'Fight On');
   nb.onclick=()=>{ sfx('click'); if(done) endBoss(bossHp<=0); else nextBossQuestion(); }; $('boss-next').appendChild(nb); nb.focus();
 }
@@ -1395,7 +1396,8 @@ function useItem(it){ if(currentScreen!=='scr-region'||!regionAnswerable) return
 }
 
 /* ---- Keyboard ---- */
-document.addEventListener('keydown',e=>{ if(['1','2','3','4'].includes(e.key)){ let box=null;
+document.addEventListener('keydown',e=>{ if(e.key!=='Escape'&&(document.querySelector('.modal.open')||document.getElementById('selftest-overlay'))) return;
+  if(['1','2','3','4'].includes(e.key)){ let box=null;
     if(currentScreen==='scr-region'&&regionAnswerable) box=$('region-opts'); else if(currentScreen==='scr-boss'&&bossAnswerable) box=$('boss-opts');
     if(box){ const o=box.querySelector('.opt[data-key="'+e.key+'"]'); if(o&&!o.disabled) o.click(); }
   } else if(e.key==='Enter'){ const nb=currentScreen==='scr-region'?$('region-next'):currentScreen==='scr-boss'?$('boss-next'):null; if(nb){ const b=nb.querySelector('button'); if(b){ e.preventDefault(); b.click(); } }
