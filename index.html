@@ -211,7 +211,7 @@
   /* page turn */
   #page-turn{position:fixed;top:0;right:0;bottom:0;left:0;z-index:95;pointer-events:none;display:none;overflow:hidden}
   #page-turn.go{display:block}
-  #page-turn .leaf{position:absolute;top:0;bottom:0;left:0;width:100%;background:linear-gradient(90deg,rgba(255,251,240,0),rgba(255,251,240,.94) 50%,rgba(255,251,240,0));animation:pageSweep .5s ease-in-out forwards}
+  #page-turn .leaf{position:absolute;top:0;bottom:0;left:0;width:60%;background:linear-gradient(90deg,rgba(255,251,240,0),rgba(255,251,240,.40) 50%,rgba(255,251,240,0));animation:pageSweep .45s ease-in-out forwards}
   @keyframes pageSweep{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
 
   .reduced *{animation-duration:.001s !important;transition-duration:.001s !important}
@@ -1147,8 +1147,8 @@ function flipBadge(){ const b=$('rank-badge'); b.classList.remove('flip'); void 
 /* ---- Screens + page turn ---- */
 let currentScreen='scr-title', pageTurnBusy=false;
 function pageTurn(cb){ if(!S.settings.motion){ cb(); return; } const pt=$('page-turn'); pt.classList.add('go'); const leaf=pt.querySelector('.leaf'); leaf.style.animation='none'; void leaf.offsetWidth; leaf.style.animation='';
-  cb(); setTimeout(()=>pt.classList.remove('go'),560); }
-function show(id,opts){ opts=opts||{};
+  cb(); setTimeout(()=>pt.classList.remove('go'),480); }
+function show(id,opts){ opts=opts||{}; { const _pt=$('page-turn'); if(_pt) _pt.classList.remove('go'); }
   const go=()=>{ currentScreen=id; document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));
     const hud=(id==='scr-map'||id==='scr-region'||id==='scr-boss'); $('hud').classList.toggle('show',hud); if(hud) renderHUD();
     try{ window.scrollTo({top:0,behavior:'smooth'}); }catch(e){} };
@@ -1300,7 +1300,7 @@ function startBoss(){ applyTheme(null); heroHp=HERO_MAX; bossHp=BOSS_MAX; bossPh
   bossQueue=shuffle(missedBoss).concat(shuffle(BOSS_BANK.filter(q=>!missedBoss.includes(q))));
   renderKnightInto('hero-avatar'); renderVague(); setDivider('boss-divider'); setDivider('boss-divider2');
   updateHP('hero',HERO_MAX); updateHP('boss',BOSS_MAX);
-  show('scr-boss',{turn:true});
+  show('scr-boss');
   $('boss-q').innerHTML=''; $('boss-opts').innerHTML='';
   feedback('boss-feedback','info','👁️',`<span class="black" style="font-size:1.1em">Lord Vague</span> laughs from the mist: “Another knight to lose in my fog? Name the world if you dare.”`);
   $('boss-next').innerHTML=''; const go=el('button','btn verm','Draw Sword'); go.onclick=()=>{ sfx('click'); $('boss-feedback').innerHTML=''; nextBossQuestion(); }; $('boss-next').appendChild(go); go.focus();
