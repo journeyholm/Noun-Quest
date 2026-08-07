@@ -214,6 +214,35 @@
   #page-turn .leaf{position:absolute;top:0;bottom:0;left:0;width:60%;background:linear-gradient(90deg,rgba(255,251,240,0),rgba(255,251,240,.40) 50%,rgba(255,251,240,0));animation:pageSweep .45s ease-in-out forwards}
   @keyframes pageSweep{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
 
+  /* locked (faded) shop rows — visible early so players can save up */
+  .shop-item.locked{opacity:.5;filter:grayscale(.6)}
+  .shop-item.locked .sname::after{content:' 🔒';font-size:12px}
+  .lock-note{font-family:Inter,sans-serif;font-size:12px;color:var(--ink-soft);margin:-2px 0 4px;font-style:italic}
+  /* gear chips on avatar preview */
+  .gear-chips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+  .gear-chip{font-family:Inter,sans-serif;font-size:11px;font-weight:600;border:1.5px solid var(--r-frame);border-radius:999px;padding:3px 9px;background:#FCF4DF;color:var(--ink-soft)}
+  .gear-chip.on{background:var(--gold);color:#3A2A12;border-color:var(--gold-deep)}
+  /* shop sections */
+  .shop-head{font-family:'Cinzel',serif;font-weight:700;color:var(--r-accent);font-size:15px;margin:10px 0 2px}
+  /* dragon + legends map cards */
+  .region-card.dragon{background:linear-gradient(180deg,#f6e0dd,#e9c4be);border-color:var(--verm)}
+  .region-card.legends{background:linear-gradient(180deg,#f6efd6,#eaddb0);border-color:var(--gold-deep)}
+  /* dragon arsenal buttons */
+  .arsenal-btn{font-family:'EB Garamond',serif;font-weight:600;font-size:17px;text-align:left;cursor:pointer;background:#FCF4DF;color:var(--ink);border:2px solid var(--r-frame);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px;width:100%;transition:transform .12s,background .12s}
+  .arsenal-btn:hover:not(:disabled){transform:translateY(-2px);background:#FFF7E4;border-color:var(--gold)}
+  .arsenal-btn:disabled{opacity:.45;cursor:not-allowed}
+  .arsenal-btn .ai{font-size:24px;line-height:1}
+  /* dragon fire breath animation */
+  #dragon-fire{transform-origin:left center;opacity:0}
+  .attacking #dragon-fire{animation:dragonFire .6s ease}
+  @keyframes dragonFire{0%{opacity:0;transform:scaleX(.3)}40%{opacity:1;transform:scaleX(1.15)}100%{opacity:0;transform:scaleX(.3)}}
+  /* hall of legends / credits */
+  .credits-games{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:8px}
+  .game-card{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);background:#FCF4DF;border:2px solid var(--gold-deep);border-radius:12px;padding:12px 14px;transition:transform .14s,box-shadow .14s}
+  .game-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+  .game-card .gc-icon{font-size:30px}
+  .game-card .gc-name{font-family:'Cinzel',serif;font-weight:700}
+  .game-card .gc-desc{font-size:13px;color:var(--ink-soft)}
   .reduced *{animation-duration:.001s !important;transition-duration:.001s !important}
   .reduced .motes,.reduced .mote,.reduced #page-turn{display:none !important}
   @media (max-width:520px){
@@ -249,6 +278,7 @@
         <button type="button" class="iconbtn" id="btn-shop" title="Merchant's Cart">🛒</button>
         <button type="button" class="iconbtn" id="btn-grim" title="Grammar Grimoire">📖</button>
         <button type="button" class="iconbtn" id="btn-map" title="Return to the map">🗺️</button>
+        <button type="button" class="iconbtn" id="btn-handbook" title="Handbook — how to play">📖</button>
         <button type="button" class="iconbtn" id="btn-settings" title="Settings">⚙️</button>
       </div>
     </div>
@@ -268,6 +298,7 @@
         <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
           <button type="button" class="btn gold" id="btn-begin">Begin the Quest</button>
           <button type="button" class="btn ghost" id="btn-continue" style="display:none">Continue Quest</button>
+          <button type="button" class="btn ghost" id="btn-title-handbook">📖 How to Play</button>
         </div>
         <p class="ui" id="title-hint" style="font-size:12px;color:var(--ink-soft);margin-top:14px">Tip: answer with keys 1–4, and press Enter to continue.</p>
         <div class="flourish" style="margin-top:12px">✦ ❧ ✦</div>
@@ -338,6 +369,41 @@
   <section class="screen" id="scr-chronicle">
     <div class="panel"><div class="panel-inner" id="chronicle-inner"></div></div>
   </section>
+
+  <!-- DRAGON SUPERBOSS -->
+  <section class="screen" id="scr-dragon">
+    <div class="panel"><div class="panel-inner">
+      <h2 class="decor" style="text-align:center;color:var(--verm);font-size:26px;margin:0">The Dragon's Lair</h2>
+      <div id="dragon-divider"></div>
+      <div class="combat">
+        <div class="fighter" id="pl-fighter">
+          <div class="avatar" id="pl-avatar"></div>
+          <div class="ui" style="font-weight:700;color:var(--verd)">The Noun Knight</div>
+          <div class="hpbar hp-hero"><div class="ghost" id="pl-ghost"></div><div class="fill" id="pl-hp"></div></div>
+        </div>
+        <div class="vs">VS</div>
+        <div class="fighter" id="dragon-fighter">
+          <div class="avatar" id="dragon-avatar"></div>
+          <div class="ui" style="font-weight:700;color:var(--verm)">Ancient Dragon</div>
+          <div class="hpbar hp-boss"><div class="ghost" id="dragon-ghost"></div><div class="fill" id="dragon-hp"></div></div>
+        </div>
+      </div>
+      <div id="dragon-telegraph" style="margin-top:10px"></div>
+      <div id="dragon-arsenal" style="display:grid;gap:10px;margin-top:10px"></div>
+      <div id="dragon-feedback" style="margin-top:12px;min-height:10px"></div>
+      <div id="dragon-next" style="margin-top:12px;text-align:center"></div>
+    </div></div>
+  </section>
+
+  <!-- HANDBOOK (HOW TO PLAY / EXPLANATIONS) -->
+  <section class="screen" id="scr-handbook">
+    <div class="panel"><div class="panel-inner" id="handbook-inner"></div></div>
+  </section>
+
+  <!-- HALL OF LEGENDS (CREDITS) -->
+  <section class="screen" id="scr-credits">
+    <div class="panel"><div class="panel-inner" id="credits-inner"></div></div>
+  </section>
 </div>
 
 <!-- GRIMOIRE -->
@@ -369,6 +435,10 @@
   <div id="armory-colors" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:12px"></div>
   <p class="ui" style="text-align:center;font-weight:700;margin:6px 0 2px">Emblem</p>
   <div id="armory-emblems" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"></div>
+  <hr style="border:none;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:14px auto;width:70%">
+  <p class="ui" style="text-align:center;font-weight:700;margin:6px 0 2px">Dragonslaying gear</p>
+  <p class="ui" style="text-align:center;font-size:12px;color:var(--ink-soft);margin:0 0 6px">Gear you own appears on your knight above. Buy it at the Merchant's Cart.</p>
+  <div id="armory-gear" class="gear-chips"></div>
 </div></div>
 
 <!-- SETTINGS -->
@@ -406,8 +476,8 @@ const ART = {
     return `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">${map[name]||map.sword}</svg>`;
   },
 
-  knight(tier,crestColor,emblem){
-    tier=Math.max(0,Math.min(5,tier|0)); crestColor=crestColor||'#8E2420'; emblem=emblem||'sword';
+  knight(tier,crestColor,emblem,gear){
+    tier=Math.max(0,Math.min(5,tier|0)); crestColor=crestColor||'#8E2420'; emblem=emblem||'sword'; gear=gear||{};
     const trim=['#9aa0aa','#b07a3e','#c6cad2','#d9b45a','#e8c766','#f2dd8a'][tier];
     const steel='#c3c9d4', steelDark='#8b93a1';
     const plumeCol=['none','#9A241F','#2E6FA6','#5A3B72','#C69A3E','#E8C766'][tier];
@@ -428,6 +498,10 @@ const ART = {
         <path d="M2 0 H30 V18 Q16 32 2 18 Z" fill="${crestColor}" stroke="${trim}" stroke-width="2.5"/>
         <g transform="translate(8,3) scale(0.66)">${em}</g>
       </g>
+      ${gear.ward?`<!-- Aegis Scale: dragon-scale rim on shield --><g transform="translate(24,84)"><path d="M2 0 H30 V18 Q16 32 2 18 Z" fill="none" stroke="#3E6E9E" stroke-width="3" opacity=".95"/><path d="M6 4 l4 4 4 -4 4 4 4 -4" fill="none" stroke="#7FB2E5" stroke-width="1.6"/></g>`:''}
+      ${gear.elixir?`<!-- Phoenix Elixir on belt --><g transform="translate(46,112)"><rect x="0" y="0" width="7" height="10" rx="2" fill="#C6417A" stroke="#5A2440" stroke-width="1.4"/><rect x="2" y="-3" width="3" height="4" fill="#5A2440"/></g>`:''}
+      ${gear.bomb?`<!-- Ember Bomb on belt --><g transform="translate(66,113)"><circle cx="4" cy="5" r="4.6" fill="#3A2A12" stroke="#1a120a" stroke-width="1.2"/><path d="M4 0 q3 -3 5 -1" fill="none" stroke="#ff8a1e" stroke-width="1.6"/></g>`:''}
+      ${gear.spear?`<!-- Dragonsbane Spear slung on the back --><g transform="translate(30,26) rotate(-18)"><rect x="0" y="0" width="3.4" height="96" rx="1.7" fill="#7a5230"/><path d="M1.7 -12 l6 12 h-12 z" fill="#dfe6f0" stroke="#8b93a1" stroke-width="1"/><rect x="-2" y="12" width="7.4" height="3" fill="#C69A3E"/></g>`:''}
       <!-- sword (right arm) -->
       <g transform="translate(86,44)">
         <rect x="2" y="0" width="4" height="60" rx="2" fill="${trim}"/>
@@ -492,6 +566,26 @@ const ART = {
       <circle cx="150" cy="12" r="7" fill="${sealCol||accent}"/>
       <circle cx="150" cy="12" r="7" fill="none" stroke="#FFF7E4" stroke-width="1" opacity=".5"/>
       <circle cx="20" cy="12" r="3" fill="${accent}"/><circle cx="280" cy="12" r="3" fill="${accent}"/>
+    </svg>`;
+  },
+
+  dragon(phase){ phase=Math.max(1,Math.min(3,phase|0));
+    const eye=['#ffd23f','#ff8a3d','#ff2e2e'][phase-1]; const wounded=phase>=2, dying=phase>=3;
+    return `<svg viewBox="0 0 150 140" xmlns="http://www.w3.org/2000/svg" style="max-height:100%">
+      <defs><linearGradient id="drg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a1f1a"/><stop offset="1" stop-color="#3e0f0c"/></linearGradient></defs>
+      <g id="dragon-fire"><path d="M40 72 Q8 60 -8 66 Q12 71 -4 78 Q16 75 0 86 Q22 79 40 82 Z" fill="#ff8a1e"/><path d="M40 73 Q16 67 2 71 Q18 74 6 80 Q22 77 40 79 Z" fill="#ffd23f"/></g>
+      <g id="dragon-body">
+        <path d="M96 44 Q140 20 138 70 Q120 56 100 66 Z" fill="#5a1713" stroke="#2e0b09" stroke-width="2"/>
+        <path d="M70 122 Q64 90 78 74 Q92 58 112 60 Q100 78 98 96 Q96 116 88 124 Z" fill="url(#drg)" stroke="#2e0b09" stroke-width="2"/>
+        <path d="M40 74 Q52 54 78 58 Q96 62 96 78 Q96 92 78 92 Q56 92 40 82 Z" fill="url(#drg)" stroke="#2e0b09" stroke-width="2"/>
+        <path d="M40 82 Q56 92 78 90 L74 98 Q54 98 40 88 Z" fill="#6b1a15"/>
+        <path d="M84 58 l6 -16 4 14 Z" fill="#c9b48a"/><path d="M92 60 l10 -12 2 12 Z" fill="#c9b48a"/>
+        <ellipse cx="70" cy="72" rx="6" ry="4" fill="#1a0a08"/>
+        <circle cx="70" cy="72" r="3" fill="${eye}"><animate attributeName="opacity" values="1;.5;1" dur="${1.8-0.4*phase}s" repeatCount="indefinite"/></circle>
+        <g fill="#f4ecd6"><path d="M46 84 l3 6 3 -6z"/><path d="M56 86 l3 6 3 -6z"/><path d="M66 87 l3 5 3 -5z"/></g>
+        ${wounded?`<path d="M92 84 l10 8 M96 78 l10 4" stroke="#2e0b09" stroke-width="2" opacity=".7"/>`:''}
+        ${dying?`<path d="M78 66 l10 10 M84 62 l8 12" stroke="#1a0a08" stroke-width="2.4" opacity=".8"/>`:''}
+      </g>
     </svg>`;
   },
 
@@ -1052,7 +1146,7 @@ function validateData(){
 </script>
 <script>
 /* ================= GAME LOGIC ================= */
-const SAVE_KEY='nounQuestState', GAME_VERSION='4.0.1', SCHEMA_VERSION=1;
+const SAVE_KEY='nounQuestState', GAME_VERSION='4.2', SCHEMA_VERSION=1;
 const QUESTIONS_PER_REGION=8, HERO_MAX=100, BOSS_MAX=100;
 const $=id=>document.getElementById(id);
 const el=(t,c,h)=>{const e=document.createElement(t); if(t==='button')e.type='button'; if(c)e.className=c; if(h!=null)e.innerHTML=h; return e;};
@@ -1063,13 +1157,21 @@ function sample(a,n){return shuffle(a).slice(0,Math.min(n,a.length));}
 const QINDEX={}; Object.values(REGIONS).forEach(r=>r.bank.forEach(q=>QINDEX[q.id]=q)); BOSS_BANK.forEach(q=>QINDEX[q.id]=q);
 
 /* ---- State ---- */
+const DRAGON_MAX=200, PLAYER_DR_MAX=120, DRAGON_ATK=26;
+const STORE_URL='https://www.teacherspayteachers.com/store/luke-holm';
+const DRAGON_ITEMS=[
+  {id:'spear', name:'Dragonsbane Spear', icon:'🗡️', cost:80, kind:'attack', power:70, desc:'Forged to pierce dragon scale — deals 70 damage.'},
+  {id:'bomb',  name:'Ember Bomb',        icon:'💣', cost:45, kind:'attack', power:40, desc:'A volatile flask of alchemist fire — deals 40 damage.'},
+  {id:'ward',  name:'Aegis Scale',       icon:'🛡️', cost:40, kind:'block',           desc:'Blocks the next Fire Blast entirely.'},
+  {id:'elixir',name:'Phoenix Elixir',    icon:'🧪', cost:55, kind:'heal',  power:50, desc:'Restores 50 HP in the heat of battle.'}
+];
 function freshState(){
   const g={}; Object.keys(GRIMOIRE).forEach(k=>g[k]={unlocked:false,correct:0,attempts:0});
   return { version:GAME_VERSION, schema:SCHEMA_VERSION, xp:0, gold:0,
-    inventory:{apple:1,scroll:1,shield:0,draught:0}, grimoire:g,
+    inventory:{apple:1,scroll:1,shield:0,draught:0,spear:0,bomb:0,ward:0,elixir:0}, grimoire:g,
     seals:{market:false,menagerie:false,hall:false,vault:false,spire:false},
     knight:{crestColor:CREST_COLORS[3], emblem:'sword'}, missedIds:[],
-    stats:{bossDefeats:0,regionsCleared:0,totalCorrect:0},
+    stats:{bossDefeats:0,regionsCleared:0,totalCorrect:0,dragonSlain:false},
     settings:{sound:true,motion:true} };
 }
 let S=freshState();
@@ -1159,24 +1261,26 @@ function show(id,opts){ opts=opts||{}; { const _pt=$('page-turn'); if(_pt) _pt.c
 function allSeals(){ return Object.values(S.seals).every(Boolean); }
 let justCleared=null;
 function mapSVG(){
-  const nodes=[['market',40,82],['menagerie',112,44],['hall',188,86],['vault',262,44],['spire',330,82]];
-  const keep=[382,44];
-  const pts=nodes.map(n=>[n[1],n[2]]).concat([keep]);
+  const nodes=[['market',34,92],['menagerie',92,52],['hall',150,94],['vault',208,54],['spire',266,94]];
+  const keep=[322,54], lair=[380,92], legends=[430,52];
+  const pts=nodes.map(n=>[n[1],n[2]]).concat([keep,lair,legends]);
   const poly=pts.map(p=>p.join(',')).join(' ');
-  // knight token position: last cleared node, else start
   let tokenX=nodes[0][1], tokenY=nodes[0][2]-16;
   for(const n of nodes){ if(S.seals[n[0]]){ tokenX=n[1]; tokenY=n[2]-16; } }
   let seals='';
   nodes.forEach(n=>{ const [k,x,y]=n; const p=PAL[k]; const cleared=S.seals[k]; const stamp=(justCleared===k)?' stamp':'';
     seals+=`<g class="node-seal${stamp}" transform="translate(${x},${y})" style="transform-origin:${x}px ${y}px">
-      <circle r="13" fill="${cleared?p.accent:'#cabf9d'}" stroke="#FFF7E4" stroke-width="2"/>
-      <text y="5" text-anchor="middle" font-size="14">${cleared?'✓':REGIONS[k].seal}</text></g>`; });
-  const keepOpen=allSeals();
-  seals+=`<g transform="translate(${keep[0]},${keep[1]})"><circle r="14" fill="${keepOpen?'#5A3B72':'#8a8172'}" stroke="#FFF7E4" stroke-width="2"/><text y="6" text-anchor="middle" font-size="15">${keepOpen?'🏰':'🔒'}</text></g>`;
-  return `<svg id="map-svg" viewBox="0 0 400 120" xmlns="http://www.w3.org/2000/svg">
+      <circle r="12" fill="${cleared?p.accent:'#cabf9d'}" stroke="#FFF7E4" stroke-width="2"/>
+      <text y="4" text-anchor="middle" font-size="13">${cleared?'✓':REGIONS[k].seal}</text></g>`; });
+  const vagueDone=S.stats.bossDefeats>0, keepOpen=allSeals();
+  seals+=`<g transform="translate(${keep[0]},${keep[1]})"><circle r="13" fill="${keepOpen?'#5A3B72':'#8a8172'}" stroke="#FFF7E4" stroke-width="2"/><text y="5" text-anchor="middle" font-size="14">${vagueDone?'✓':keepOpen?'🏰':'🔒'}</text></g>`;
+  const dragonOpen=vagueDone, dragonDone=S.stats.dragonSlain;
+  seals+=`<g transform="translate(${lair[0]},${lair[1]})"><circle r="13" fill="${dragonOpen?'#8E2420':'#8a8172'}" stroke="#FFF7E4" stroke-width="2"/><text y="5" text-anchor="middle" font-size="14">${dragonDone?'💀':dragonOpen?'🐉':'🔒'}</text></g>`;
+  seals+=`<g transform="translate(${legends[0]},${legends[1]})"><circle r="13" fill="${vagueDone?'#C9A227':'#8a8172'}" stroke="#FFF7E4" stroke-width="2"/><text y="5" text-anchor="middle" font-size="14">${vagueDone?'🏆':'🔒'}</text></g>`;
+  return `<svg id="map-svg" viewBox="0 0 460 130" xmlns="http://www.w3.org/2000/svg">
     <polyline class="route route-draw" points="${poly}"/>
     ${seals}
-    <g class="knight-token" style="transform:translate(${tokenX}px,${tokenY}px)"><text text-anchor="middle" font-size="20">🛡️</text></g>
+    <g class="knight-token" style="transform:translate(${tokenX}px,${tokenY}px)"><text text-anchor="middle" font-size="18">🛡️</text></g>
   </svg>`;
 }
 function renderMap(){ applyTheme(null);
@@ -1192,6 +1296,16 @@ function renderMap(){ applyTheme(null);
   keep.innerHTML=`<div style="font-size:40px;height:74px;display:flex;align-items:center;justify-content:center">${keepOpen?'🏰':'🔒'}</div><div class="rname">Lord Vague's Keep</div><div class="rmastery">${keepOpen?'The final battle awaits':'Clear all five seals'}</div>`;
   if(keepOpen) keep.onclick=()=>{ sfx('click'); startBoss(); };
   grid.appendChild(keep);
+  const dragonOpen=S.stats.bossDefeats>0, dragonDone=S.stats.dragonSlain;
+  const dcard=el('div','region-card dragon'+(dragonOpen?'':' locked')+(dragonDone?' cleared':''));
+  dcard.innerHTML=`<div style="font-size:40px;height:74px;display:flex;align-items:center;justify-content:center">${dragonDone?'💀':dragonOpen?'🐉':'🔒'}</div><div class="rname">The Dragon's Lair</div><div class="rmastery">${dragonDone?'Dragon slain!':dragonOpen?'Optional superboss':'Defeat Lord Vague first'}</div>`;
+  if(dragonOpen) dcard.onclick=()=>{ sfx('click'); startDragon(); };
+  grid.appendChild(dcard);
+  const legendsOpen=S.stats.bossDefeats>0;
+  const lcard=el('div','region-card legends'+(legendsOpen?'':' locked'));
+  lcard.innerHTML=`<div style="font-size:40px;height:74px;display:flex;align-items:center;justify-content:center">${legendsOpen?'🏆':'🔒'}</div><div class="rname">Hall of Legends</div><div class="rmastery">${legendsOpen?'Credits & more games':'Defeat Lord Vague first'}</div>`;
+  if(legendsOpen) lcard.onclick=()=>{ sfx('click'); showCredits(); };
+  grid.appendChild(lcard);
   $('map-sub').textContent=keepOpen?"All seals earned — Lord Vague's Keep is open!":"Choose a region to explore. Clear all five to unlock Lord Vague's Keep.";
 }
 
@@ -1212,18 +1326,34 @@ function openGrimoire(){ sfx('click'); const grid=$('grim-grid'); grid.innerHTML
 
 /* ---- Shop ---- */
 function openShop(){ sfx('click'); $('shop-gold').textContent=S.gold; const list=$('shop-list'); list.innerHTML='';
-  SHOP.forEach(item=>{ const row=el('div','shop-item');
+  const addItem=(item,locked)=>{ const row=el('div','shop-item'+(locked?' locked':''));
     row.innerHTML=`<div class="sicon">${item.icon}</div><div class="sinfo"><div class="sname">${item.name}</div><div class="sdesc">${item.desc}</div></div>`;
-    const buy=el('button','btn gold','🪙 '+item.cost); buy.style.fontSize='15px'; buy.style.padding='10px 14px'; buy.disabled=S.gold<item.cost;
-    buy.onclick=()=>{ if(S.gold<item.cost) return; S.gold-=item.cost; S.inventory[item.id]++; sfx('item'); save(); renderHUD(); openShop(); notify(`${item.icon} Bought ${item.name}!`,'gold'); };
-    row.appendChild(buy); list.appendChild(row); });
+    const owned=el('span'); owned.style.cssText='font-family:Inter,sans-serif;font-size:12px;color:var(--ink-soft);margin-right:8px'; owned.textContent='x'+(S.inventory[item.id]||0);
+    const buy=el('button','btn gold','🪙 '+item.cost); buy.style.fontSize='15px'; buy.style.padding='10px 14px'; buy.disabled=locked||S.gold<item.cost;
+    if(locked) buy.title='Unlocks after you defeat Lord Vague — save your gold!';
+    buy.onclick=()=>{ if(locked||S.gold<item.cost) return; S.gold-=item.cost; S.inventory[item.id]=(S.inventory[item.id]||0)+1; sfx('item'); save(); renderHUD(); openShop(); if($('modal-armory').classList.contains('open')) drawArmory(); renderKnightInto('title-knight'); notify(`${item.icon} Bought ${item.name}!`,'gold'); };
+    row.appendChild(owned); row.appendChild(buy); list.appendChild(row); };
+  list.appendChild(el('div','shop-head','Adventuring Gear'));
+  SHOP.forEach(it=>addItem(it,false));
+  const dragonUnlocked=S.stats.bossDefeats>0;
+  list.appendChild(el('div','shop-head','🐉 Dragonslaying Arsenal'));
+  list.appendChild(el('div','lock-note', dragonUnlocked
+    ? 'The only way to fell the Ancient Dragon — buy these, then enter its lair.'
+    : 'Sealed until Lord Vague falls. These are the only way to slay the Ancient Dragon later — start saving your gold now!'));
+  DRAGON_ITEMS.forEach(it=>addItem(it,!dragonUnlocked));
   openModal('modal-shop');
 }
 
 /* ---- Armory ---- */
-function renderKnightInto(id,tier){ const holder=$(id); if(holder) holder.innerHTML=ART.knight(tier==null?knightTier():tier,S.knight.crestColor,S.knight.emblem); }
+function ownedGear(){ const g={}; DRAGON_ITEMS.forEach(it=>{ g[it.id]=(S.inventory[it.id]||0)>0; }); return g; }
+function renderKnightInto(id,tier){ const holder=$(id); if(holder) holder.innerHTML=ART.knight(tier==null?knightTier():tier,S.knight.crestColor,S.knight.emblem,ownedGear()); }
 function openArmory(){ sfx('click'); drawArmory(); openModal('modal-armory'); }
 function drawArmory(){ renderKnightInto('armory-preview');
+  const gw=$('armory-gear'); if(gw){ gw.innerHTML='';
+    DRAGON_ITEMS.forEach(it=>{ const n=S.inventory[it.id]||0;
+      const chip=el('div','gear-chip'+(n>0?' on':''), `${it.icon} ${it.name}${n>0?' ×'+n:''}`);
+      chip.title=n>0?it.desc:'Not owned yet — buy at the Merchant\u2019s Cart';
+      gw.appendChild(chip); }); }
   const cw=$('armory-colors'); cw.innerHTML='';
   CREST_COLORS.forEach(c=>{ const s=el('div','swatch'+(c===S.knight.crestColor?' sel':'')); s.style.background=c; s.title=c;
     s.onclick=()=>{ S.knight.crestColor=c; sfx('click'); save(); drawArmory(); renderKnightInto('title-knight'); renderKnightInto('hero-avatar'); }; cw.appendChild(s); });
@@ -1339,6 +1469,138 @@ function answerBoss(q,o,btn){ if(!bossAnswerable) return; bossAnswerable=false; 
 function endBoss(win){ if(win) S.stats.bossDefeats++; save(); showChronicle('boss',win); }
 function floatNum(container,text,color){ if(!S.settings.motion) return; const f=el('div','floatnum',text); f.style.color=color; const r=container.getBoundingClientRect(); f.style.left=(r.left+r.width/2-14)+'px'; f.style.top=(r.top+10)+'px'; document.body.appendChild(f); setTimeout(()=>f.remove(),1000); }
 
+/* ---- Dragon superboss (power-ups only) ---- */
+let dHp=DRAGON_MAX, pHp=PLAYER_DR_MAX, dragonWard=false, dragonPhase=1, dragonBusy=false;
+function renderDragonArt(){ $('dragon-avatar').innerHTML=ART.dragon(dragonPhase)+'<div class="swipe" id="dragon-swipe"></div>'; }
+function dragonHasItems(){ return DRAGON_ITEMS.some(it=>(S.inventory[it.id]||0)>0); }
+function updateBar(which,val,max){ const pct=Math.max(0,val)/max*100; $(which+'-hp').style.width=pct+'%'; $(which+'-hp').textContent=Math.max(0,Math.round(val)); $(which+'-ghost').style.width=pct+'%'; }
+function startDragon(){ applyTheme(null); dHp=DRAGON_MAX; pHp=PLAYER_DR_MAX; dragonWard=false; dragonPhase=1; dragonBusy=false;
+  renderKnightInto('pl-avatar'); renderDragonArt(); setDivider('dragon-divider');
+  updateBar('pl',pHp,PLAYER_DR_MAX); updateBar('dragon',dHp,DRAGON_MAX);
+  show('scr-dragon');
+  if(!dragonHasItems()){
+    $('dragon-telegraph').innerHTML=''; $('dragon-telegraph').appendChild(el('div','feedback bad','<span class="em">🐉</span><div>You carry no dragonslaying gear! Visit the Merchant\u2019s Cart and buy a Dragonsbane Spear or two before you dare enter.</div>'));
+    $('dragon-arsenal').innerHTML=''; $('dragon-feedback').innerHTML=''; $('dragon-next').innerHTML='';
+    const shopB=el('button','btn gold','🛒 Open the Merchant\u2019s Cart'); shopB.onclick=()=>{ sfx('click'); openShop(); };
+    const hb=el('button','btn ghost','📖 How this fight works'); hb.style.marginLeft='8px'; hb.onclick=showHandbook;
+    const back=el('button','btn ghost','Retreat'); back.style.marginLeft='8px'; back.onclick=()=>{ sfx('click'); renderMap(); show('scr-map'); };
+    $('dragon-next').appendChild(shopB); $('dragon-next').appendChild(hb); $('dragon-next').appendChild(back); return;
+  }
+  dragonTelegraph(); renderArsenal();
+}
+function dragonTelegraph(){ $('dragon-telegraph').innerHTML=''; $('dragon-telegraph').appendChild(el('div','feedback info',`<span class="em">🔥</span><div>The Ancient Dragon rears back, embers gathering in its throat. Its next <b>Fire Blast</b> will strike for about ${DRAGON_ATK} damage. Strike now, or raise a scale to block it.</div>`)); }
+function renderArsenal(){ const box=$('dragon-arsenal'); box.innerHTML=''; $('dragon-next').innerHTML='';
+  if(!dragonHasItems()){ box.appendChild(el('div','feedback bad','<span class="em">🗡️</span><div>You are out of dragonslaying gear! Retreat to the Merchant\u2019s Cart and return stronger — the dragon heals to full each time.</div>'));
+    const shopB=el('button','btn gold','🛒 Merchant\u2019s Cart'); shopB.style.marginTop='8px'; shopB.onclick=()=>{ sfx('click'); openShop(); };
+    const back=el('button','btn ghost','Retreat to Map'); back.style.marginLeft='8px'; back.onclick=()=>{ sfx('click'); renderMap(); show('scr-map'); };
+    box.appendChild(shopB); box.appendChild(back); return; }
+  DRAGON_ITEMS.forEach(it=>{ const have=S.inventory[it.id]||0; const b=el('button','arsenal-btn'); b.disabled=have<=0||dragonBusy;
+    const eff=it.kind==='attack'?(it.power+' dmg'):it.kind==='heal'?('+'+it.power+' HP'):'block next blast';
+    b.innerHTML=`<span class="ai">${it.icon}</span><span><b>${it.name}</b> — ${eff} · <span style="opacity:.7">you have ${have}</span></span>`;
+    b.onclick=()=>dragonUse(it); box.appendChild(b); });
+  const back=el('button','btn ghost','Retreat to Map'); back.style.marginTop='4px'; back.onclick=()=>{ sfx('click'); renderMap(); show('scr-map'); };
+  $('dragon-next').appendChild(back);
+}
+function dragonUse(it){ if(dragonBusy) return; if((S.inventory[it.id]||0)<=0) return; dragonBusy=true; renderArsenal();
+  S.inventory[it.id]--; const df=$('dragon-fighter'), pf=$('pl-fighter'); let msg='';
+  if(it.kind==='attack'){ dHp=Math.max(0,dHp-it.power); sfx('hit'); floatNum(df,'-'+it.power,'var(--verm)');
+    if(S.settings.motion){ df.classList.add('shake'); const sw=$('dragon-swipe'); if(sw){ sw.classList.remove('go'); void sw.offsetWidth; sw.classList.add('go'); } }
+    msg=`Your ${it.name} bites deep — <b>${it.power} damage</b> to the dragon!`; }
+  else if(it.kind==='heal'){ pHp=Math.min(PLAYER_DR_MAX,pHp+it.power); sfx('heal'); floatNum(pf,'+'+it.power,'var(--verd)'); msg=`You quaff the ${it.name} and recover <b>${it.power} HP</b>.`; }
+  else { dragonWard=true; sfx('block'); floatNum(pf,'WARD','var(--lapis)'); msg=`You raise the ${it.name} — the next Fire Blast will be blocked.`; }
+  setDragonPhase(); updateBar('dragon',dHp,DRAGON_MAX); save();
+  if(dHp<=0){ feedback('dragon-feedback','good','🐲',msg+' The great wyrm shudders and collapses!'); setTimeout(()=>{ df.classList.remove('shake'); },650); endDragon(true); return; }
+  setTimeout(()=>dragonRetaliate(msg),520);
+}
+function dragonRetaliate(prefix){ const pf=$('pl-fighter'), df=$('dragon-fighter'); let msg=prefix+'<br>';
+  if(dragonWard){ dragonWard=false; sfx('block'); floatNum(pf,'BLOCK','var(--lapis)'); msg+='The dragon looses its fire — but your Aegis Scale holds. <b>No damage!</b>'; }
+  else { pHp=Math.max(0,pHp-DRAGON_ATK); sfx('hit'); floatNum(pf,'-'+DRAGON_ATK,'var(--verm)');
+    if(S.settings.motion){ df.classList.add('attacking'); pf.classList.add('shake'); }
+    msg+=`The dragon unleashes a <b>Fire Blast</b> for <b>${DRAGON_ATK} damage!</b>`; }
+  setTimeout(()=>{ df.classList.remove('attacking','shake'); pf.classList.remove('shake'); },650);
+  updateBar('pl',pHp,PLAYER_DR_MAX); save();
+  feedback('dragon-feedback', pHp<=0?'bad':'info', pHp<=0?'💀':'🔥', msg); dragonBusy=false;
+  if(pHp<=0){ endDragon(false); return; }
+  dragonTelegraph(); renderArsenal();
+}
+function setDragonPhase(){ const p=dHp>DRAGON_MAX*0.66?1:dHp>DRAGON_MAX*0.33?2:3; if(p!==dragonPhase){ dragonPhase=p; renderDragonArt(); } }
+function endDragon(win){ dragonBusy=true; $('dragon-arsenal').innerHTML=''; $('dragon-next').innerHTML='';
+  if(win){ const first=!S.stats.dragonSlain; S.stats.dragonSlain=true; if(first) S.gold+=100; save(); sfx('victory');
+    $('dragon-telegraph').innerHTML=''; $('dragon-telegraph').appendChild(el('div','feedback good','<span class="em">🏆</span><div><b>The Ancient Dragon is slain!</b> You are a true Dragonslayer of Grammaria.'+(first?' (+100 gold)':'')+'</div>'));
+    const c=el('button','btn gold','To the Hall of Legends →'); c.onclick=()=>{ sfx('click'); showCredits(); };
+    const m=el('button','btn ghost','Return to Map'); m.style.marginLeft='8px'; m.onclick=()=>{ sfx('click'); renderMap(); show('scr-map'); };
+    $('dragon-next').appendChild(c); $('dragon-next').appendChild(m); notify('💀 Dragon slain! You are a Dragonslayer!','gold');
+  } else { save(); sfx('defeat');
+    $('dragon-telegraph').innerHTML=''; $('dragon-telegraph').appendChild(el('div','feedback bad','<span class="em">🐉</span><div>The dragon\u2019s flames overwhelm you. Gather more Dragonslaying gear and return — the beast recovers its full strength each time.</div>'));
+    const shopB=el('button','btn gold','🛒 Merchant\u2019s Cart'); shopB.onclick=()=>{ sfx('click'); openShop(); };
+    const m=el('button','btn ghost','Return to Map'); m.style.marginLeft='8px'; m.onclick=()=>{ sfx('click'); renderMap(); show('scr-map'); };
+    $('dragon-next').appendChild(shopB); $('dragon-next').appendChild(m); }
+}
+
+/* ---- Adventurer's Handbook (explanations) ---- */
+function handbookHTML(){
+  const vagueDone=S.stats.bossDefeats>0;
+  const itemRow=(it,locked)=>`<div class="shop-item${locked?' locked':''}"><div class="sicon">${it.icon}</div><div class="sinfo"><div class="sname">${it.name}</div><div class="sdesc">${it.desc} <b>(${it.cost} gold)</b></div></div></div>`;
+  return `
+    <div style="text-align:center">
+      <div class="flourish">✦ ❧ ✦</div>
+      <h1 class="decor" style="color:var(--lapis);font-size:28px;margin:.1em 0">Adventurer&rsquo;s Handbook</h1>
+      <p class="ui" style="font-size:13px;color:var(--ink-soft);margin:0">Everything you need to know, brave Noun Knight.</p>
+    </div>
+    <h2 style="color:var(--r-accent);font-size:20px;margin:16px 0 4px">🗺️ Your Quest</h2>
+    <p class="story">Grammaria is shrouded in the Jargon Fog. Travel to <b>five regions</b> and answer noun questions to earn each region&rsquo;s <b>seal</b>. Earn all five and <b>Lord Vague&rsquo;s Keep</b> opens. Beyond it lie two final destinations: the <b>Dragon&rsquo;s Lair</b> and the <b>Hall of Legends</b>.</p>
+    <h2 style="color:var(--r-accent);font-size:20px;margin:16px 0 4px">⚔️ Answering Questions</h2>
+    <p class="story">Pick the correct option — click it or press <b>1&ndash;4</b> on a keyboard, then <b>Enter</b> to continue. Every correct answer earns <b>15 XP and 8 gold</b>, inscribes a page in your <b>Grammar Grimoire</b>, and raises your <b>rank</b>. Questions adapt: the better you master a noun type, the harder its questions become. Any question you miss will <b>come back later</b> so you get a second chance.</p>
+    <h2 style="color:var(--r-accent);font-size:20px;margin:16px 0 4px">🛒 Adventuring Gear</h2>
+    <p class="story">Spend gold at the <b>Merchant&rsquo;s Cart</b> (🛒). These four help you answer questions and survive Lord Vague:</p>
+    <div style="display:grid;gap:8px">${SHOP.map(it=>itemRow(it,false)).join('')}</div>
+    <h2 style="color:var(--verm);font-size:20px;margin:16px 0 4px">🐉 The Ancient Dragon &amp; Dragonslaying Arsenal</h2>
+    <p class="story">After Lord Vague falls, an optional <b>superboss</b> appears. The Dragon fight has <b>no questions at all</b> — it is won <b>entirely with purchased power-ups</b>. Each turn you spend one item, then the Dragon answers with a <b>Fire Blast (${DRAGON_ATK} damage)</b>. The Dragon has <b>${DRAGON_MAX} HP</b>; you have <b>${PLAYER_DR_MAX} HP</b>.</p>
+    <p class="story"><b>So stock up early.</b> These four appear in the shop from the very start but stay <b>sealed and faded</b> until Lord Vague is defeated${vagueDone?' — <b>yours are unlocked now!</b>':' — <b>start saving your gold now</b>'}:</p>
+    <div style="display:grid;gap:8px">${DRAGON_ITEMS.map(it=>itemRow(it,!vagueDone)).join('')}</div>
+    <p class="story" style="margin-top:10px"><b>A sample victory:</b> three Dragonsbane Spears deal 210 damage — enough to fell the beast — while you take three Fire Blasts (${DRAGON_ATK*3} damage) and survive with ${PLAYER_DR_MAX-DRAGON_ATK*3} HP. Add an <b>Aegis Scale</b> to block a blast, or a <b>Phoenix Elixir</b> to heal. Run out of gear and you can retreat, buy more, and try again — the Dragon fully heals each attempt, so bring enough.</p>
+    <h2 style="color:var(--r-accent);font-size:20px;margin:16px 0 4px">🛡️ Your Knight &amp; the Armory</h2>
+    <p class="story">Your armor <b>upgrades automatically</b> as you rank up — new trim, a plume, a cape, then a glowing aura. In the <b>Armory</b> (⚔️) you choose your crest color and emblem. Any <b>Dragonslaying gear you own also appears on your knight</b>: the spear slung on your back, the scale rimming your shield, and the bomb and elixir on your belt.</p>
+    <h2 style="color:var(--r-accent);font-size:20px;margin:16px 0 4px">📖 Grimoire, Rank &amp; Chronicle</h2>
+    <p class="story">The <b>Grammar Grimoire</b> (📖 button in the map header) collects a page for each of the 11 noun types, with definitions and your mastery score. Your <b>rank</b> climbs from Squire to Grand Knight of Grammaria. After each region and battle, the <b>Chronicle</b> shows your accuracy and lets you review anything you missed.</p>
+    <div style="text-align:center;margin-top:18px">
+      <button type="button" class="btn gold" id="handbook-back">Back to Map</button>
+      <div class="flourish" style="margin-top:12px">✦ ❧ ✦</div>
+    </div>`;
+}
+function showHandbook(){ applyTheme(null); sfx('click');
+  $('handbook-inner').innerHTML=handbookHTML();
+  $('handbook-back').onclick=()=>{ sfx('click'); renderMap(); show('scr-map'); };
+  show('scr-handbook');
+}
+
+/* ---- Hall of Legends (credits) ---- */
+function showCredits(){ applyTheme(null); sfx('levelup'); const slain=S.stats.dragonSlain;
+  const game=(icon,name,desc)=>`<a class="game-card" href="${STORE_URL}" target="_blank" rel="noopener"><div class="gc-icon">${icon}</div><div><div class="gc-name">${name}</div><div class="gc-desc">${desc}</div></div></a>`;
+  $('credits-inner').innerHTML=`
+    <div style="text-align:center">
+      <div class="flourish">✦ ❧ ✦</div>
+      <h1 class="decor" style="color:var(--gold-deep);font-size:30px;margin:.1em 0">Hall of Legends</h1>
+      <p class="story" style="max-width:54ch;margin:0 auto">Grammaria is at peace. The fog is lifted, every noun stands clear, ${slain?'and the Ancient Dragon lies slain by your hand':'and Lord Vague is vanquished'}. Your legend is inscribed here forever, brave Noun Knight.</p>
+      ${slain?'<p class="ui" style="color:var(--verm);font-weight:700;margin:10px 0">🏆 Title earned: Dragonslayer of Grammaria</p>':'<p class="ui" style="color:var(--ink-soft);margin:10px 0">Face the Ancient Dragon in its lair to earn the title of Dragonslayer.</p>'}
+      <hr style="border:none;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:16px auto;width:70%">
+      <h2 style="color:var(--lapis);font-size:22px;margin:.2em 0">More Quests by Luke Holm</h2>
+      <p class="ui" style="font-size:13px;color:var(--ink-soft);margin:0 auto 12px;max-width:50ch">Enjoyed Noun Quest? Your teacher can find more standards-aligned adventure games at <b>Leveled Up Learning</b> on Teachers Pay Teachers.</p>
+    </div>
+    <div class="credits-games">
+      ${game('🐭','The Synonymouse Saga','A full ELA-review RPG adventure.')}
+      ${game('❓','Punctuation Quest','A 3D punctuation adventure.')}
+      ${game('🥋','Language Dojo','The sentence &amp; grammar dojo game.')}
+    </div>
+    <div style="text-align:center;margin-top:16px">
+      <a class="btn gold" href="${STORE_URL}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">Visit Leveled Up Learning →</a>
+      <div style="margin-top:12px"><button type="button" class="btn ghost" id="credits-back">Return to Map</button></div>
+      <div class="flourish" style="margin-top:12px">✦ ❧ ✦</div>
+    </div>`;
+  $('credits-back').onclick=()=>{ sfx('click'); renderMap(); show('scr-map'); };
+  show('scr-credits');
+}
+
 /* ---- End crest (victory) ---- */
 function endCrest(){ const c=S.knight.crestColor, em=ART.emblem(S.knight.emblem,'#FFF7E4');
   const acc=run.attempts?Math.round(run.correct/run.attempts*100):0; const rank=currentRank().name;
@@ -1421,6 +1683,15 @@ function runSelfTests(){ const out=[],ok=(n,c)=>out.push((c?'PASS':'FAIL')+' —
   ok('end crest builds',(()=>{newRun('boss',null);run.attempts=5;run.correct=5;const s=endCrest();newRun('region','market');return /^<svg/.test(s);})());
   let rt='(skipped)'; try{const s=JSON.stringify(S);localStorage.setItem('__t',s);rt=localStorage.getItem('__t')===s;localStorage.removeItem('__t');}catch(e){}
   ok('localStorage round-trip',rt===true||typeof rt==='string');
+  ok('map has 8 destinations',Object.keys(REGIONS).length+3===8);
+  ok('dragon arsenal defined (4 items, has attack)',DRAGON_ITEMS.length===4 && DRAGON_ITEMS.some(i=>i.kind==='attack'));
+  ok('dragon slayable with attack items (survivable)',(()=>{const sp=DRAGON_ITEMS.find(i=>i.id==='spear');const hits=Math.ceil(DRAGON_MAX/sp.power);return hits*DRAGON_ATK<PLAYER_DR_MAX;})());
+  ok('store link points to Luke Holm TpT',/teacherspayteachers\.com\/store\/luke-holm/.test(STORE_URL));
+  ok('ART.dragon returns svg with fire group',/^<svg/.test(ART.dragon(1))&&ART.dragon(2).includes('dragon-fire'));
+  ok('knight art accepts gear + renders spear',(()=>{const a=ART.knight(3,'#8E2420','sword',{spear:true});return /^<svg/.test(a)&&a.includes('Dragonsbane');})());
+  ok('knight art without gear omits it',!ART.knight(3,'#8E2420','sword',{}).includes('Dragonsbane'));
+  ok('handbook explains dragon numbers',(()=>{const t=handbookHTML();return t.includes(String(DRAGON_MAX))&&t.includes(String(DRAGON_ATK))&&/no questions at all/i.test(t);})());
+  ok('self-tests do not navigate away',(()=>{const a=document.querySelector('.screen.active');return !a||a.id!=='scr-handbook';})());
   const fails=out.filter(l=>l[0]==='F').length;
   const preTxt=`NOUN QUEST v${GAME_VERSION} — SELF TESTS\n${'='.repeat(42)}\n${out.join('\n')}\n${'='.repeat(42)}\n${fails===0?'ALL PASS \u2713':fails+' FAILURE(S) \u2717'}\n\nQuestions: ${v.qCount} | Regions: ${v.regions} | Categories: ${v.cats} | Boss Qs: ${v.boss}`;
   const ov=el('div'); ov.id='selftest-overlay'; ov.setAttribute('role','dialog');
@@ -1442,6 +1713,7 @@ function wire(){
   $('btn-begin').onclick=()=>{ initSound(); if(progressed()){ if(!confirm('Start a NEW quest? This erases your current rank, gold, seals, and Grimoire.')) return; resetProgress(); } enterMap(); };
   $('btn-map').onclick=()=>{ sfx('click'); renderMap(); show('scr-map',{turn:true}); };
   $('btn-grim').onclick=openGrimoire; $('btn-shop').onclick=openShop; $('btn-armory').onclick=openArmory;
+  $('btn-handbook').onclick=showHandbook; $('btn-title-handbook').onclick=showHandbook;
   $('btn-settings').onclick=()=>{ sfx('click'); applySettings(); openModal('modal-settings'); };
   document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{ sfx('click'); closeModal(b.dataset.close); });
   document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('open'); }));
